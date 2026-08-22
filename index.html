@@ -3,155 +3,789 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Suno — справочник управления генерацией</title>
+  <meta name="description" content="Полный русскоязычный табличный справочник метатегов, Style field и синтаксиса управления генерацией Suno.">
+  <title>Suno Field Guide — полный справочник тегов</title>
   <style>
-    /* shadcn/ui-compatible semantic design tokens */
-    :root { --background:0 0% 100%; --foreground:222.2 84% 4.9%; --card:0 0% 100%; --card-foreground:222.2 84% 4.9%; --primary:222.2 47.4% 11.2%; --primary-foreground:210 40% 98%; --secondary:210 40% 96.1%; --secondary-foreground:222.2 47.4% 11.2%; --muted:210 40% 96.1%; --muted-foreground:215.4 16.3% 46.9%; --accent:210 40% 96.1%; --accent-foreground:222.2 47.4% 11.2%; --border:214.3 31.8% 91.4%; --ring:222.2 84% 4.9%; --radius:.6rem; }
-    [data-theme="dark"] { --background:222.2 84% 4.9%; --foreground:210 40% 98%; --card:222.2 84% 6.5%; --card-foreground:210 40% 98%; --primary:210 40% 98%; --primary-foreground:222.2 47.4% 11.2%; --secondary:217.2 32.6% 17.5%; --secondary-foreground:210 40% 98%; --muted:217.2 32.6% 17.5%; --muted-foreground:215 20.2% 65.1%; --accent:217.2 32.6% 17.5%; --accent-foreground:210 40% 98%; --border:217.2 32.6% 17.5%; --ring:212.7 26.8% 83.9%; }
-    * { box-sizing:border-box; }
-    body { margin:0; color:hsl(var(--foreground)); background:hsl(var(--background)); font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; transition:background .2s,color .2s; }
-    main { width:min(1260px,calc(100% - 32px)); margin:auto; padding:56px 0 72px; }
-    header { display:grid; grid-template-columns:1fr auto; gap:24px; align-items:end; border-bottom:1px solid hsl(var(--border)); padding-bottom:30px; }
-    h1 { font-size:clamp(2.1rem,5vw,4.3rem); line-height:1.02; margin:0; letter-spacing:-.055em; }
-    h1 span { color:#6d28d9; }
-    h2 { margin:48px 0 12px; font-size:1.45rem; letter-spacing:-.02em; }
-    p { color:hsl(var(--muted-foreground)); max-width:78ch; margin:14px 0; }
-    .eyebrow { color:#6d28d9; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.14em; margin:0 0 12px; }
-    .source { font-size:.86rem; text-align:right; }
-    a { color:#6d28d9; text-underline-offset:3px; }
-    .notice { margin:25px 0; padding:15px 18px; border:1px solid #c4b5fd; border-radius:var(--radius); background:#f5f3ff; color:#4c1d95; }
-    [data-theme="dark"] .notice { background:#251b3f; color:#ddd6fe; border-color:#5b3a9b; }
-    .toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:22px 0 8px; }
-    input { width:min(400px,100%); background:hsl(var(--background)); border:1px solid hsl(var(--border)); border-radius:calc(var(--radius) - 2px); padding:10px 12px; color:hsl(var(--foreground)); font:inherit; box-shadow:0 1px 2px #0000000a; }
-    input:focus { outline:2px solid hsl(var(--ring)); outline-offset:2px; }
-    button { background:hsl(var(--background)); color:hsl(var(--foreground)); border:1px solid hsl(var(--border)); border-radius:calc(var(--radius) - 2px); padding:10px 12px; font:600 .88rem/1 Inter,ui-sans-serif,sans-serif; cursor:pointer; box-shadow:0 1px 2px #0000000a; }
-    button:hover { background:hsl(var(--accent)); color:hsl(var(--accent-foreground)); }
-    .legend { color:hsl(var(--muted-foreground)); font-size:.85rem; }
-    .table-wrap { overflow-x:auto; border:1px solid hsl(var(--border)); border-radius:var(--radius); background:hsl(var(--card)); box-shadow:0 1px 2px #0000000a; }
-    table { border-collapse:collapse; width:100%; min-width:850px; }
-    th,td { padding:13px 15px; border-bottom:1px solid hsl(var(--border)); vertical-align:top; text-align:left; }
-    tr:last-child td { border-bottom:0; }
-    th { position:sticky; top:0; z-index:1; background:hsl(var(--muted)); color:hsl(var(--muted-foreground)); font-size:.76rem; text-transform:uppercase; letter-spacing:.08em; }
-    td:first-child { width:20%; font-weight:700; color:hsl(var(--foreground)); }
-    code { border:1px solid hsl(var(--border)); border-radius:4px; background:hsl(var(--muted)); padding:2px 6px; white-space:nowrap; color:hsl(var(--foreground)); font: .9em ui-monospace,SFMono-Regular,Consolas,monospace; }
-    .strength { display:inline-block; min-width:68px; padding:2px 8px; border-radius:999px; text-align:center; font-size:.78rem; font-weight:800; }
-    .strong { color:#271700; background:var(--amber); } .medium { color:#062416; background:var(--green); } .weak { color:#31111a; background:var(--red); } .context { color:#1f1a41; background:#c5bcff; }
-    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:15px; }
-    .card { padding:16px; border:1px solid hsl(var(--border)); border-radius:var(--radius); background:hsl(var(--card)); color:hsl(var(--card-foreground)); box-shadow:0 1px 2px #0000000a; }
-    .card h3 { margin:0 0 7px; font-size:1rem; } .card p { margin:0; font-size:.92rem; }
-    pre { overflow:auto; margin:15px 0; padding:18px; border:1px solid hsl(var(--border)); border-radius:var(--radius); background:hsl(var(--muted)); color:hsl(var(--foreground)); font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
-    footer { margin-top:46px; padding-top:18px; border-top:1px solid hsl(var(--border)); color:hsl(var(--muted-foreground)); font-size:.88rem; }
-    .hidden { display:none; }
-    @media (max-width:700px) { main { width:min(100% - 24px,1260px); padding-top:34px; } header { grid-template-columns:1fr; } .source { text-align:left; } .grid { grid-template-columns:1fr; } }
+    /* shadcn/ui semantic tokens, adapted for a dependency-free HTML page */
+    :root {
+      color-scheme: light;
+      --background: 0 0% 100%; --foreground: 222.2 84% 4.9%;
+      --card: 0 0% 100%; --card-foreground: 222.2 84% 4.9%;
+      --primary: 222.2 47.4% 11.2%; --primary-foreground: 210 40% 98%;
+      --secondary: 210 40% 96.1%; --secondary-foreground: 222.2 47.4% 11.2%;
+      --muted: 210 40% 96.1%; --muted-foreground: 215.4 16.3% 46.9%;
+      --accent: 210 40% 96.1%; --accent-foreground: 222.2 47.4% 11.2%;
+      --border: 214.3 31.8% 91.4%; --input: 214.3 31.8% 91.4%; --ring: 222.2 84% 4.9%;
+      --violet: 262.1 83.3% 57.8%; --radius: .625rem;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --background: 222.2 84% 4.9%; --foreground: 210 40% 98%;
+      --card: 222.2 84% 5.8%; --card-foreground: 210 40% 98%;
+      --primary: 210 40% 98%; --primary-foreground: 222.2 47.4% 11.2%;
+      --secondary: 217.2 32.6% 17.5%; --secondary-foreground: 210 40% 98%;
+      --muted: 217.2 32.6% 17.5%; --muted-foreground: 215 20.2% 65.1%;
+      --accent: 217.2 32.6% 17.5%; --accent-foreground: 210 40% 98%;
+      --border: 217.2 32.6% 17.5%; --input: 217.2 32.6% 17.5%; --ring: 212.7 26.8% 83.9%;
+      --violet: 263.4 70% 65%;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; transition: background .2s, color .2s; }
+    button, input, select { font: inherit; }
+    a { color: hsl(var(--violet)); text-underline-offset: 3px; }
+    .container { width: min(1440px, calc(100% - 32px)); margin-inline: auto; }
+    header { padding: 54px 0 32px; border-bottom: 1px solid hsl(var(--border)); background: radial-gradient(circle at 80% 0, hsl(var(--violet) / .11), transparent 26rem); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end; }
+    .eyebrow { margin: 0 0 12px; color: hsl(var(--violet)); font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 900px; margin: 0; font-size: clamp(2.25rem, 5.5vw, 5.1rem); line-height: .98; letter-spacing: -.06em; }
+    h1 span { color: hsl(var(--violet)); }
+    .lead { max-width: 780px; margin: 20px 0 0; color: hsl(var(--muted-foreground)); font-size: 1.02rem; }
+    .hero-side { display: grid; justify-items: end; gap: 12px; text-align: right; color: hsl(var(--muted-foreground)); font-size: .82rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 12px; border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) - 2px); background: hsl(var(--background)); color: hsl(var(--foreground)); box-shadow: 0 1px 2px rgb(0 0 0 / .04); cursor: pointer; }
+    .btn:hover { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+    .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+    main { padding: 26px 0 72px; }
+    .callout { padding: 16px 18px; border: 1px solid hsl(var(--violet) / .35); border-radius: var(--radius); background: hsl(var(--violet) / .07); color: hsl(var(--foreground)); }
+    .callout strong { color: hsl(var(--violet)); }
+    .callout p { margin: 0; }
+    .callout p + p { margin-top: 8px; color: hsl(var(--muted-foreground)); }
+    .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 26px; }
+    .card { padding: 16px; border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); color: hsl(var(--card-foreground)); box-shadow: 0 1px 2px rgb(0 0 0 / .035); }
+    .card b { display: block; margin-bottom: 5px; }
+    .card span { color: hsl(var(--muted-foreground)); font-size: .88rem; }
+    .sticky-tools { position: sticky; top: 0; z-index: 20; margin: 0 -8px 28px; padding: 10px 8px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--background) / .94); backdrop-filter: blur(12px); }
+    .toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(190px, 280px) auto; gap: 10px; }
+    input, select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid hsl(var(--input)); border-radius: calc(var(--radius) - 2px); background: hsl(var(--background)); color: hsl(var(--foreground)); box-shadow: 0 1px 2px rgb(0 0 0 / .035); }
+    .result-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; color: hsl(var(--muted-foreground)); font-size: .8rem; }
+    .quick-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+    .quick-nav a { flex: 0 0 auto; padding: 4px 9px; border: 1px solid hsl(var(--border)); border-radius: 999px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); text-decoration: none; font-size: .76rem; }
+    .guide-section { margin: 0 0 42px; scroll-margin-top: 118px; }
+    .section-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; margin-bottom: 12px; }
+    h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.65rem); letter-spacing: -.025em; }
+    .section-description { max-width: 920px; margin: 5px 0 0; color: hsl(var(--muted-foreground)); font-size: .9rem; }
+    .count { color: hsl(var(--muted-foreground)); font-size: .78rem; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); box-shadow: 0 1px 2px rgb(0 0 0 / .035); }
+    table { width: 100%; min-width: 1030px; border-collapse: collapse; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid hsl(var(--border)); text-align: left; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: hsl(var(--muted) / .52); }
+    th { position: sticky; top: 0; z-index: 2; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: .7rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    th:nth-child(1) { width: 20%; } th:nth-child(2) { width: 16%; } th:nth-child(3) { width: 13%; } th:nth-child(4) { width: 25%; }
+    code { display: inline-block; max-width: 100%; padding: 2px 6px; border: 1px solid hsl(var(--border)); border-radius: 5px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font: .86em/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; white-space: normal; }
+    .badge { display: inline-flex; align-items: center; min-height: 23px; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+    .badge-strong { background: #dcfce7; color: #166534; } .badge-very-strong { background: #bbf7d0; color: #14532d; }
+    .badge-medium { background: #fef3c7; color: #92400e; } .badge-weak { background: #fee2e2; color: #991b1b; }
+    .badge-context { background: #ede9fe; color: #5b21b6; } .badge-experimental { background: #ffedd5; color: #9a3412; }
+    .badge-unrated { background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); }
+    [data-theme="dark"] .badge-strong, [data-theme="dark"] .badge-very-strong { background: #163d2b; color: #86efac; }
+    [data-theme="dark"] .badge-medium { background: #452f12; color: #fde68a; } [data-theme="dark"] .badge-weak { background: #461d24; color: #fecaca; }
+    [data-theme="dark"] .badge-context { background: #31215d; color: #ddd6fe; } [data-theme="dark"] .badge-experimental { background: #472611; color: #fed7aa; }
+    .hidden { display: none !important; }
+    .empty { padding: 32px; border: 1px dashed hsl(var(--border)); border-radius: var(--radius); color: hsl(var(--muted-foreground)); text-align: center; }
+    footer { padding: 22px 0 40px; border-top: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); font-size: .82rem; }
+    @media (max-width: 900px) { .rules { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr 1fr; } .toolbar .btn { grid-column: span 2; } }
+    @media (max-width: 680px) { .container { width: min(100% - 22px, 1440px); } header { padding-top: 34px; } .hero { grid-template-columns: 1fr; } .hero-side { justify-items: start; text-align: left; } .rules { grid-template-columns: 1fr; } .toolbar { grid-template-columns: 1fr; } .toolbar .btn { grid-column: auto; } .section-head { grid-template-columns: 1fr; gap: 3px; } }
+    @media print { .sticky-tools, #theme-toggle { display: none; } header { padding: 20px 0; } .guide-section { break-inside: avoid; } body { font-size: 10px; } table { min-width: 0; } }
   </style>
 </head>
 <body>
-<main>
   <header>
-    <div><p class="eyebrow">Suno field guide · русская шпаргалка</p><h1>Управление<br>генерацией <span>Suno</span></h1></div>
-    <div class="source"><button id="theme-toggle" type="button" aria-label="Включить тёмную тему">◐ Тёмная тема</button><p>Составлено по <a href="https://github.com/mttkllr/suno-field-guide" target="_blank" rel="noreferrer">Suno Field Guide</a><br>Практические паттерны сообщества, не официальный API.</p></div>
+    <div class="container hero">
+      <div>
+        <p class="eyebrow">Suno Field Guide · полный каталог</p>
+        <h1>Управление генерацией <span>Suno</span></h1>
+        <p class="lead">Метатеги, Style field, Exclude, ремастер-метаданные и синтаксис Lyrics field — в одном проверяемом табличном справочнике.</p>
+      </div>
+      <div class="hero-side">
+        <button class="btn" id="theme-toggle" type="button">◐ Тёмная тема</button>
+        <span>Сверено с upstream README<br><code>6813f193 · 16.06.2026</code></span>
+      </div>
+    </div>
   </header>
 
-  <aside class="notice">Теги — это не строгие команды: Suno интерпретирует их вероятностно. Чем точнее секция и меньше противоречий с общим стилем, тем выше шанс результата. «Сильный» здесь означает заметное влияние, а не гарантию.</aside>
+  <main class="container">
+    <aside class="callout">
+      <p><strong>Как трактуется «сила».</strong> «Сильный/слабый» ставится только там, где источник прямо говорит strong, weak, reliable, ignored, strict или приводит процент. «Контекстный» означает зависимость от секции и общего промпта; «не оценена» — README не сообщает надёжность.</p>
+      <p>Suno обрабатывает инструкции вероятностно. Даже сильный тег — steer, а не гарантия. Сам guide собран сообществом и отдельно отмечает непроверенные наблюдения.</p>
+    </aside>
 
-  <section>
-    <h2>Как читать и применять</h2>
-    <div class="grid">
-      <article class="card"><h3>Style field</h3><p>Общий музыкальный контекст: жанр, настроение, инструменты, вокал и продакшен. Обычно — фразы через запятую, без квадратных скобок.</p></article>
-      <article class="card"><h3>Lyrics field</h3><p>Структура песни и локальные инструкции в <code>[квадратных скобках]</code>. Пустая строка отделяет секции.</p></article>
-      <article class="card"><h3>Приоритет</h3><p>В Style field обычно важнее всего: жанр → настроение → лид-инструмент → вокал → продакшен/атмосфера. Первый жанр весомее следующих.</p></article>
+    <div class="rules">
+      <div class="card"><b>Style field</b><span>Без скобок. Порядок: жанр → настроение → лид-инструмент → вокал → продакшен → атмосфера.</span></div>
+      <div class="card"><b>Lyrics field</b><span>Секции и локальное управление — в <code>[квадратных скобках]</code>; секции разделяются пустой строкой.</span></div>
+      <div class="card"><b>Количество</b><span>3–5 тегов для простого трека, 8–15 для детального контроля, около 20 — практический максимум.</span></div>
+      <div class="card"><b>Приоритет</b><span>Первый жанр влияет сильнее следующих. В pipe-stack инструкции читаются слева направо; максимум — 7 элементов.</span></div>
     </div>
-  </section>
 
-  <div class="toolbar"><input id="filter" type="search" placeholder="Фильтр: chorus, вокал, guitar…" aria-label="Фильтр таблиц"><span class="legend"><b>Сильный</b> — доминирует · <b>Средний</b> — обычно заметен · <b>Слабый</b> — требует подкрепления</span></div>
+    <div class="sticky-tools">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Поиск: chorus, 808, вокал, reverb…" aria-label="Поиск по справочнику">
+        <select id="category" aria-label="Категория"><option value="all">Все категории</option></select>
+        <button class="btn" id="reset" type="button">Сбросить</button>
+      </div>
+      <div class="result-line"><span id="result-count"></span><nav class="quick-nav" id="quick-nav" aria-label="Разделы"></nav></div>
+    </div>
 
-  <section>
-    <h2>Базовые метатеги структуры</h2>
-    <div class="table-wrap"><table data-filterable><thead><tr><th>Метатег</th><th>Где использовать</th><th>Сила</th><th>Что делает</th><th>Краткое примечание</th></tr></thead><tbody>
-      <tr><td><code>[Intro]</code></td><td>Начало трека</td><td><span class="strength strong">сильный</span></td><td>Инструментальное вступление.</td><td>Добавляйте длину и настроение: <code>[Long Mellow Intro]</code>.</td></tr>
-      <tr><td><code>[Verse]</code></td><td>Основные куплеты</td><td><span class="strength context">контекстный</span></td><td>Задаёт куплетную секцию.</td><td>Хорошо принимает характер подачи: <code>[Whispered Verse]</code>, <code>[Spoken Verse]</code>.</td></tr>
-      <tr><td><code>[Pre-Chorus]</code></td><td>Перед припевом</td><td><span class="strength strong">сильный</span></td><td>Вокальная подводка к припеву.</td><td>Используйте один раз или непосредственно перед Chorus.</td></tr>
-      <tr><td><code>[Chorus]</code></td><td>Припев</td><td><span class="strength context">контекстный</span></td><td>Задаёт главную припевную секцию.</td><td>Модификаторы часто слабее самих текста и настроения припева.</td></tr>
-      <tr><td><code>[Bridge]</code></td><td>Контрастная секция</td><td><span class="strength weak">слабый</span></td><td>Просит переход/контраст.</td><td>Может звучать как Verse или Chorus; используйте один раз. <code>[Instrumental Bridge]</code> надёжнее.</td></tr>
-      <tr><td><code>[Interlude]</code></td><td>Между вокальными частями</td><td><span class="strength medium">средний</span></td><td>Инструментальная вставка.</td><td><code>[Melodic Interlude]</code> считается наиболее стабильным вариантом.</td></tr>
-      <tr><td><code>[Break]</code></td><td>Короткая пауза</td><td><span class="strength strong">сильный</span></td><td>Краткий инструментальный брейк, около такта.</td><td>Лучше конкретизировать лид: <code>[Drum Break]</code>.</td></tr>
-      <tr><td><code>[Solo]</code></td><td>Инструментальное соло</td><td><span class="strength medium">средний</span></td><td>Выводит инструмент на передний план.</td><td>Укажите инструмент, темп и энергию: <code>[Soaring Lead Guitar Solo]</code>.</td></tr>
-      <tr><td><code>[Build]</code></td><td>Перед кульминацией</td><td><span class="strength weak">слабый</span></td><td>Просит нарастание.</td><td>Нередко воспринимается как Break; ставьте редко, между Verse и Chorus.</td></tr>
-      <tr><td><code>[Outro]</code></td><td>Финальная часть</td><td><span class="strength strong">сильный</span></td><td>Сигнализирует затухание и завершение.</td><td>Используйте ровно раз: <code>[Long Fading Outro]</code>.</td></tr>
-      <tr><td><code>[End]</code></td><td>Последняя строка lyrics</td><td><span class="strength strong">сильный</span></td><td>Терминальный сигнал завершения.</td><td>Практически полезен, но не абсолютен: при длинной финальной секции может быть проигнорирован.</td></tr>
-      <tr><td><code>[Movement]</code></td><td>Смена части/темпа</td><td><span class="strength weak">слабый</span></td><td>Экспериментальный переход в новое «движение».</td><td>Непредсказуем; воспринимайте как повод для A/B-теста.</td></tr>
-    </tbody></table></div>
-  </section>
+    <div id="guide"></div>
+    <div class="empty hidden" id="empty">Ничего не найдено. Попробуйте более короткий запрос или сбросьте фильтр.</div>
+  </main>
 
-  <section>
-    <h2>Локальные теги: вокал, динамика, инструменты</h2>
-    <div class="table-wrap"><table data-filterable><thead><tr><th>Тег / паттерн</th><th>Где использовать</th><th>Сила</th><th>Что делает</th><th>Краткое примечание</th></tr></thead><tbody>
-      <tr><td><code>[Baritone Vocal]</code><br><code>[Soft Vocal]</code></td><td>Перед/внутри вокальной секции</td><td><span class="strength medium">средний</span></td><td>Меняет тембр или манеру ведущего голоса.</td><td>Также: <code>[Ethereal Female Whisper]</code>, <code>[Spoken Word Narration]</code>, <code>[Massive Choir]</code>.</td></tr>
-      <tr><td><code>[Call and Response]</code></td><td>Verse, Pre-Chorus, Chorus</td><td><span class="strength medium">средний</span></td><td>Просит перекличку голосов.</td><td>Ответные партии удобно писать в скобках: <code>(Choir) ответ…</code>.</td></tr>
-      <tr><td><code>[stacked harmonies]</code><br><code>[Backing Choir]</code></td><td>Припевы и кульминации</td><td><span class="strength medium">средний</span></td><td>Добавляет гармонии/бэк-вокал.</td><td>Усильте вместе с <code>[anthemic chorus]</code> или <code>[Massive Choir]</code>.</td></tr>
-      <tr><td><code>[Minimal Arrangement]</code><br><code>[Stripped Back]</code></td><td>Локальная секция</td><td><span class="strength medium">средний</span></td><td>Разрежает аранжировку.</td><td>Подходит для интимного Verse или контраста перед Build.</td></tr>
-      <tr><td><code>[Building Intensity]</code><br><code>[Building Energy]</code></td><td>Перед припевом/финалом</td><td><span class="strength medium">средний</span></td><td>Просит постепенное нарастание.</td><td>Формулировка <i>building intensity</i> в guide отмечена как надёжнее одиночного <i>crescendo</i>.</td></tr>
-      <tr><td><code>[Explosive Chorus]</code><br><code>[Massive Finale]</code></td><td>Кульминация</td><td><span class="strength medium">средний</span></td><td>Усиливает энергию локальной части.</td><td>Нужен соответствующий общий стиль, иначе эффект может быть слабым.</td></tr>
-      <tr><td><code>[Crescendo]</code><br><code>[Decrescendo]</code></td><td>Переходы, Outro</td><td><span class="strength weak">слабый</span></td><td>Просит рост или спад динамики.</td><td>Подкрепляйте соседними понятными тегами и текстовой структурой.</td></tr>
-      <tr><td><code>[Violin Break]</code><br><code>[Chugging Guitar]</code></td><td>Break, Solo, Interlude</td><td><span class="strength medium">средний</span></td><td>Задаёт ведущий инструмент/приём.</td><td>Конкретный инструмент обычно работает лучше общего «instrumental».</td></tr>
-      <tr><td><code>. . ! .</code></td><td>После Interlude/Break</td><td><span class="strength weak">слабый</span></td><td>Экспериментально формирует ритмическую плотность.</td><td>Точки — спокойнее, <code>!</code> — интенсивнее. Нужен собственный A/B-тест.</td></tr>
-    </tbody></table></div>
-  </section>
+  <footer>
+    <div class="container">Источник: <a href="https://github.com/mttkllr/suno-field-guide" target="_blank" rel="noreferrer">mttkllr/suno-field-guide</a>, README ветки main, commit <a href="https://github.com/mttkllr/suno-field-guide/commit/6813f193d72cb47088e687e0c1ea9b61c1097f3c" target="_blank" rel="noreferrer">6813f193</a>. Формулировки сокращены и переведены; названия тегов сохранены.</div>
+  </footer>
 
-  <section>
-    <h2>Style field: что писать в поле стиля</h2>
-    <div class="table-wrap"><table data-filterable><thead><tr><th>Тег стиля</th><th>Где использовать</th><th>Сила</th><th>Что делает</th><th>Краткое примечание</th></tr></thead><tbody>
-      <tr><td><code>pop</code>, <code>rock</code>, <code>electronic</code></td><td>Style field, в начале</td><td><span class="strength strong">сильный</span></td><td>Определяет жанровый центр генерации.</td><td>Сильные теги способны перетянуть слабые. Pop особенно часто становится стилем по умолчанию.</td></tr>
-      <tr><td><code>grunge</code>, <code>math rock</code>, <code>swing</code></td><td>Style field</td><td><span class="strength weak">слабый</span></td><td>Добавляет более узкий жанровый оттенок.</td><td>Повторите через инструменты/вокал и исключите конфликтующий сильный жанр.</td></tr>
-      <tr><td><code>female alto</code>, <code>baritone</code>, <code>gritty vocals</code></td><td>После жанра и настроения</td><td><span class="strength medium">средний</span></td><td>Описывает основной вокал.</td><td>Эмоциональные описания часто надёжнее технических терминов микширования.</td></tr>
-      <tr><td><code>fingerpicked acoustic guitar</code></td><td>После настроения</td><td><span class="strength medium">средний</span></td><td>Задаёт ведущий инструмент и технику.</td><td>Конкретика (модель гитары, усилитель, эффект, техника) делает результат отличимее.</td></tr>
-      <tr><td><code>melancholic</code>, <code>desperate</code>, <code>anthemic</code></td><td>После жанра</td><td><span class="strength medium">средний</span></td><td>Направляет эмоциональное и мелодическое решение.</td><td>В guide эмоции отмечены как более рабочие, чем абстрактная техника.</td></tr>
-      <tr><td><code>close-miked vocals</code>, <code>tape warmth</code></td><td>В конце Style field</td><td><span class="strength weak">слабый</span></td><td>Уточняет продакшен и пространство.</td><td>Не делайте это единственным способом задать характер трека.</td></tr>
-      <tr><td><code>no vocals</code></td><td>Style field + lyrics</td><td><span class="strength medium">средний</span></td><td>Просит инструментальный результат.</td><td>Чтобы снизить «пропевание» инструкций, lyrics лучше не оставлять пустым и избегать поэтичного текста в Style field.</td></tr>
-    </tbody></table></div>
-  </section>
+  <script>
+    const R = (tag, where, strength, effect, note) => ({ tag, where, strength, effect, note });
+    const groups = [
+      {
+        id: 'prompt', title: '1. Анатомия Style field',
+        description: 'Категориальный формат и семь опорных элементов промпта. Это текстовые ярлыки из примеров guide, а не документированные поля API.',
+        rows: [
+          R('genre: "…"', 'Style field', 'Сильный', 'Задаёт главный жанровый центр.', 'Первый приоритет. В коротком варианте начните с 1–2 жанров.'),
+          R('tempo / N BPM', 'Style field', 'Контекстный', 'Фиксирует скорость и ощущение грува.', 'Для сборки из разных генераций guide советует ставить BPM в самое начало и повторять во всех кандидатах.'),
+          R('mood: "…"', 'Style field', 'Сильный', 'Направляет эмоциональные, мелодические и гармонические решения.', 'Второй приоритет; эмоциональные слова работают лучше технических описаний.'),
+          R('instrumentation: "…" / instruments: "…"', 'Style field', 'Контекстный', 'Перечисляет инструменты, технику игры и их роли.', 'Третий приоритет. Конкретная модель, усилитель, эффект и техника заметно меняют результат.'),
+          R('vocal: "…"', 'Style field', 'Контекстный', 'Описывает тембр, регистр, пол и подачу вокала.', 'Четвёртый приоритет. Для extreme-вокала этот field надёжнее Lyrics field.'),
+          R('production: "…"', 'Style field', 'Контекстный', 'Задаёт характер сведения и мастеринга.', 'Пятый приоритет вместе с атмосферой; технические термины часто слабее эмоций.'),
+          R('mood / atmosphere', 'Style field', 'Контекстный', 'Формирует эмоциональный фон и пространство.', 'Не складывайте конфликтующие настроения без явного сценария контраста.'),
+          R('era / reference', 'Style field', 'Не оценена', 'Указывает эпоху или референсный контекст.', 'Седьмой элемент формулы: Genre + Tempo + Mood + Instrument + Vocal + Era + Reference.'),
+          R('recording: "…"', 'Style field', 'Не оценена', 'Описывает физический способ записи.', 'Используется в полном acoustic-примере: one person, one guitar, single-source path.'),
+          R('style: "…"', 'Style field', 'Не оценена', 'Группирует характер исполнения и фактуру.', 'Это структурная подпись в тексте промпта, не отдельное поле интерфейса.'),
+          R('sound: "…"', 'Style field', 'Не оценена', 'Группирует акустические и технические детали.', 'Используется в полном стеке акустического реализма.'),
+          R('точки между требованиями', 'Style field', 'Сильный', 'Разделяют критические требования на концептуальные блоки.', 'Guide рекомендует точки вместо длинного списка через запятую.'),
+          R('and / with', 'Style field', 'Сильный', 'Связывает элементы как совместно обязательные.', 'Запятые могут восприниматься как набор опций; союзы усиливают связность.'),
+          R('запятые', 'Style field', 'Контекстный', 'Разделяют описательные фразы и теги.', 'Подходят для обычного списка, но не для критически связанных требований.'),
+          R('///*****///', 'Верх Lyrics field', 'Не оценена', 'Создаёт визуальный разделитель между служебным текстом и lyrics.', 'Предложено как защита от lyric bleed; всегда заполняйте Lyrics field.'),
+          R('specific gear', 'Style field', 'Сильный', 'Придаёт инструменту отличимый тональный контекст.', 'Примеры: Epiphone Les Paul Standard, Fender American Tele, Gretsch G5422TG.'),
+          R('key of … / музыкальная тональность', 'Начало Style field', 'Контекстный', 'Стабилизирует гармоническую основу между кандидатами.', 'Для Assemble workflow фиксируйте одновременно BPM и key.'),
+        ]
+      },
+      {
+        id: 'system', title: '2. Служебные и стартовые команды',
+        description: 'MAX Mode, старт с текста и управление первым голосом. Это синтаксис, приведённый guide; он модель-зависим и не является официальным API-контрактом.',
+        rows: [
+          R('[Is_MAX_MODE: MAX](MAX)', 'Lyrics / начало промпта', 'Сильный', 'Активирует community-шаблон MAX Mode.', 'Guide сообщает заметный эффект для acoustic, folk, country, orchestral и singer-songwriter; для electronic/trap/synthwave пользы нет.'),
+          R('[QUALITY: MAX](MAX)', 'Lyrics / начало промпта', 'Контекстный', 'Просит максимальное качество в MAX-стеке.', 'Используйте вместе с остальными MAX-командами.'),
+          R('[REALISM: MAX](MAX)', 'Lyrics / начало промпта', 'Контекстный', 'Усиливает запрос на реализм.', 'Само слово realistic слабое; физические детали записи надёжнее.'),
+          R('[REAL_INSTRUMENTS: MAX](MAX)', 'Lyrics / начало промпта', 'Контекстный', 'Просит реальные инструменты.', 'Имеет смысл в acoustic/folk/country/orchestral контексте.'),
+          R('[START_ON: TRUE]', 'Верх Lyrics field', 'Сильный', 'Просит пропустить вступление и сразу начать вокал.', 'Комбинируйте с первой строкой и Exclude для борьбы с hum/ooh intro.'),
+          R('[START_ON: "first words…"]', 'Верх Lyrics field', 'Сильный', 'Якорит старт на конкретных первых словах.', 'В guide встречаются эквивалентные формулировки с первыми словами lyrics.'),
+          R('[DUET_START_ON: TRUE]', 'Верх Lyrics field', 'Не оценена', 'Включает стартовую схему для дуэта.', 'Используется вместе с мужским и женским якорями.'),
+          R('[MALE_START_ON: "first words…"]', 'Верх Lyrics field', 'Не оценена', 'Закрепляет первые слова мужской партии.', 'Текст внутри кавычек должен совпадать с началом соответствующей партии.'),
+          R('[FEMALE_START_ON: "first words…"]', 'Верх Lyrics field', 'Не оценена', 'Закрепляет первые слова женской партии.', 'Текст внутри кавычек должен совпадать с началом соответствующей партии.'),
+        ]
+      },
+      {
+        id: 'structure', title: '3. Структура песни и секции',
+        description: 'Все базовые теги daveshap syntax плюс дополнительные секции, встречающиеся в advanced-примерах и quick reference.',
+        rows: [
+          R('[Intro]', 'Lyrics · только начало', 'Сильный', 'Создаёт инструментальное вступление.', 'Строго instrumental по таблице source. Модификаторы: [Long Mellow Intro], [Short Exciting Intro].'),
+          R('[Hook]', 'Lyrics · хук', 'Не оценена', 'Обозначает короткий запоминающийся хук.', 'Входит в список validated base tags, но отдельное поведение в source не описано.'),
+          R('[Pre-Chorus]', 'Lyrics · перед Chorus', 'Сильный', 'Создаёт вокальную подводку к припеву.', 'Строго vocal; один раз или прямо перед Chorus. Примеры: haunting whispered, primal scream.'),
+          R('[Chorus]', 'Lyrics · припев', 'Контекстный', 'Задаёт основную припевную секцию.', 'Prime workhorse, но система часто переопределяет модификаторы; текст и vibe важнее.'),
+          R('[Verse]', 'Lyrics · куплет', 'Контекстный', 'Задаёт основную куплетную секцию.', 'Primary workhorse; реакция зависит от контекста.'),
+          R('[Interlude]', 'Lyrics · между секциями', 'Контекстный', 'Создаёт инструментальную вставку.', 'Instrumental workhorse; [Melodic Interlude] наиболее надёжен, genre-specific modifiers лучше избегать.'),
+          R('[Break]', 'Lyrics · переход', 'Сильный', 'Создаёт короткий строго инструментальный брейк, около одного такта.', 'Лид-инструмент работает лучше: [Violin Break], [Drum Break], [Lead Guitar Break].'),
+          R('[Movement]', 'Lyrics · крупный переход', 'Эксперимент', 'Просит сменить движение, темп или характер.', 'Может быть проигнорирован. Примеры: [Begin Psychedelic Movement], [Transition to Faster Harder Movement].'),
+          R('[Instrumental]', 'Lyrics · инструментальная часть', 'Слабый', 'Просит участок без вокала.', 'Validated base tag, но source предупреждает: обычно добавляет лишь такт-два и не гарантирует полноценное соло.'),
+          R('[Solo]', 'Lyrics · соло', 'Контекстный', 'Выводит инструмент на передний план.', 'Лучше задавать instrument + pace + energy.'),
+          R('[Build]', 'Lyrics · Verse → Chorus', 'Слабый', 'Просит нарастание перед кульминацией.', 'Часто воспринимается как Break; используйте редко и один раз.'),
+          R('[Bridge]', 'Lyrics · контрастная часть', 'Слабый', 'Просит связующую или контрастную секцию.', 'Часто превращается в Verse/Chorus; один раз. [Instrumental Bridge] эффективнее.'),
+          R('[Outro]', 'Lyrics · финальная часть', 'Сильный', 'Сигнализирует замедление и завершение.', 'Используйте ровно раз; помогают emotion + pace.'),
+          R('[End]', 'Последняя отдельная строка', 'Сильный', 'Терминальный сигнал завершения.', 'Community testing: около 85–90%. Сократите финальную секцию, если игнорируется.'),
+          R('[Final Chorus]', 'Lyrics · финальная кульминация', 'Не оценена', 'Обозначает последний припев.', 'Встречается в полном cinematic choir example.'),
+          R('[Drop]', 'Lyrics · EDM/жанровый сброс', 'Не оценена', 'Обозначает drop или жёсткую смену энергии.', 'Advanced v5.5 workaround предлагает оставить Drop, Hook и Bridge, если Verse/Chorus вызывают drift.'),
+          R('[Stop]', 'Lyrics · перед genre switch', 'Не оценена', 'Просит резко остановить текущую секцию.', 'Guide предлагает [Stop] или [Break] перед контрастным Chorus.'),
+          R('[Fade Out]', 'Lyrics · конец', 'Контекстный', 'Просит постепенное затухание.', 'Входит в quick-reference полезных тегов и acoustic duet example.'),
+          R('[Short Instrumental Intro]', 'Lyrics · начало', 'Контекстный', 'Делает вступление коротким и явно инструментальным.', 'Community workaround для stuttering intro v5.5; после него ставят [Hook], а не [Verse].'),
+          R('[Urgent Intro]', 'Lyrics · начало', 'Эксперимент', 'Просит срочное/напряжённое вступление.', 'Community suggestion, в source отмечен как менее проверенный.'),
+          R('[Long Mellow Intro]', 'Lyrics · начало', 'Контекстный', 'Длинное спокойное инструментальное вступление.', 'Валидный пример модификации [Intro] через emotion + pace.'),
+          R('[Short Exciting Intro]', 'Lyrics · начало', 'Контекстный', 'Короткое энергичное инструментальное вступление.', 'Валидный пример модификации [Intro].'),
+          R('[Haunting Whispered Pre-Chorus]', 'Lyrics · перед Chorus', 'Контекстный', 'Задаёт шёпот и тревожный характер pre-chorus.', 'Пример style + delivery для [Pre-Chorus].'),
+          R('[Primal Scream Pre-Chorus]', 'Lyrics · перед Chorus', 'Контекстный', 'Задаёт крик и предельную подачу pre-chorus.', 'Пример style + delivery для [Pre-Chorus].'),
+          R('[Angry Verse]', 'Lyrics · куплет', 'Контекстный', 'Просит злую куплетную подачу.', 'Модификатор [Verse].'),
+          R('[Whispered Verse]', 'Lyrics · куплет', 'Контекстный', 'Просит куплет шёпотом.', 'Модификатор [Verse].'),
+          R('[Spoken Verse]', 'Lyrics · куплет', 'Контекстный', 'Просит разговорную подачу куплета.', 'Модификатор [Verse].'),
+          R('[Melodic Interlude]', 'Lyrics · инструментальная вставка', 'Сильный', 'Просит мелодическую интерлюдию.', 'Source называет её наиболее надёжной формой [Interlude].'),
+          R('[Intense Interlude]', 'Lyrics · инструментальная вставка', 'Не оценена', 'Просит интенсивную интерлюдию.', 'В source используется для демонстрации ритма через ! и точки.'),
+          R('[Violin Break]', 'Lyrics · Break', 'Сильный', 'Короткий скрипичный брейк.', 'Конкретный lead instrument усиливает [Break].'),
+          R('[Drum Break]', 'Lyrics · Break', 'Сильный', 'Короткий барабанный брейк.', 'Конкретный lead instrument усиливает [Break].'),
+          R('[Lead Guitar Break]', 'Lyrics · Break', 'Сильный', 'Короткий брейк лид-гитары.', 'Конкретный lead instrument усиливает [Break].'),
+          R('[Soaring Lead Guitar Solo]', 'Lyrics · Solo', 'Контекстный', 'Просит парящее соло лид-гитары.', 'Сочетает instrument + character.'),
+          R('[Fast and Intense Drum Solo]', 'Lyrics · Solo', 'Контекстный', 'Просит быстрое интенсивное барабанное соло.', 'Сочетает instrument + pace + energy.'),
+          R('[Instrumental Bridge]', 'Lyrics · Bridge', 'Контекстный', 'Просит инструментальный бридж.', 'Source называет самым эффективным модификатором Bridge.'),
+          R('[Long Fading Outro]', 'Lyrics · конец', 'Контекстный', 'Длинное постепенно затухающее outro.', 'Пример emotion + pace для [Outro].'),
+          R('[Mournful Outro]', 'Lyrics · конец', 'Контекстный', 'Просит скорбное завершение.', 'Пример эмоционального модификатора [Outro].'),
+          R('[Fade to End]', 'Lyrics · конец', 'Контекстный', 'Просит плавно перейти к окончанию.', 'Модифицированная форма терминального тега.'),
+          R('[Lingering End]', 'Lyrics · конец', 'Контекстный', 'Просит длительное послезвучие перед концом.', 'Модифицированная форма терминального тега.'),
+          R('[Begin Psychedelic Movement]', 'Lyrics · переход', 'Эксперимент', 'Просит начать психоделическое движение.', 'Movement может быть проигнорирован.'),
+          R('[Transition to Faster Harder Movement]', 'Lyrics · переход', 'Эксперимент', 'Просит перейти к более быстрому и тяжёлому движению.', 'Movement может быть проигнорирован.'),
+        ]
+      },
+      {
+        id: 'vocal', title: '4. Вокал и хоры',
+        description: 'Полный список Vocal Tags из source плюс вокальные модификаторы из полных примеров. Теги могут стоять отдельно вместо Verse/Chorus или входить в pipe-stack.',
+        rows: [
+          R('[Spoken Word Narration]', 'Lyrics · отдельная секция', 'Контекстный', 'Разговорная наррация вместо пения.', 'Может полностью заменить заголовок Verse/Chorus.'),
+          R('[Telephone Call]', 'Lyrics · вокальная секция', 'Не оценена', 'Имитирует голос телефонного разговора.', 'Указан в базовом списке vocal tags.'),
+          R('[Female Opera Singer]', 'Lyrics · вокальная секция', 'Не оценена', 'Просит женскую оперную певицу.', 'Для глобальной стабильности вокала продублируйте тип в Style field.'),
+          R('[Swanky Crooning Male]', 'Lyrics · вокальная секция', 'Не оценена', 'Просит стильный мужской crooning.', 'Локальный вокальный контекст.'),
+          R('[Ethereal Female Whisper]', 'Lyrics · вокальная секция', 'Контекстный', 'Просит воздушный женский шёпот.', 'Это составной конкретный тег; отдельное слово ethereal в Style field отмечено как слабое.'),
+          R('[Operatic Soprano Female Vocal]', 'Lyrics · вокальная секция', 'Контекстный', 'Просит женский оперный сопрано.', 'Используется в cinematic choir example.'),
+          R('[Baritone Vocal]', 'Lyrics · вокальная секция', 'Контекстный', 'Просит баритон.', 'Работает как отдельный тег или элемент [Verse | …].'),
+          R('[Massive Choir]', 'Lyrics · кульминация', 'Контекстный', 'Создаёт массивный хор.', 'Также входит в dynamic list и choir progression.'),
+          R('[War Chant]', 'Lyrics · хор/intro', 'Не оценена', 'Просит боевой хоровой скандированный рисунок.', 'Используется в cinematic choir Intro.'),
+          R('[Backing Choir]', 'Lyrics · за lead vocal', 'Контекстный', 'Добавляет поддерживающий хор.', 'Этап между Solo и Massive Choir в choir progression.'),
+          R('[Call and Response]', 'Lyrics · вокальная секция', 'Контекстный', 'Создаёт перекличку lead и ответа.', 'Ответы можно дополнительно писать в круглых скобках.'),
+          R('[Soft Vocal]', 'Lyrics · локальная секция', 'Контекстный', 'Смягчает вокальную подачу.', 'В cinematic example используется в Bridge.'),
+          R('[raspy lead vocal]', 'Lyrics · локальная секция', 'Контекстный', 'Просит хриплый lead vocal.', 'Для глобального типа голоса Style field обычно надёжнее.'),
+          R('[autotuned delivery]', 'Lyrics · локальная секция', 'Не оценена', 'Просит слышимую autotune-подачу.', 'Vocal tag из полного списка.'),
+          R('[stacked harmonies]', 'Lyrics · Chorus/кульминация', 'Контекстный', 'Наслаивает вокальные гармонии.', 'Частый элемент pipe-stack; отдельная надёжность в source не оценена.'),
+          R('[anthemic chorus]', 'Lyrics · Chorus', 'Сильный', 'Просит гимнический припев.', 'Phrase field testing относит anthemic chorus к работающим формулировкам.'),
+          R('[spoken word verse]', 'Lyrics · Verse', 'Контекстный', 'Просит разговорный куплет.', 'Составной vocal tag.'),
+          R('[emotional build-up]', 'Lyrics · переход', 'Сильный', 'Просит эмоциональное нарастание вокала.', 'Входит в source quick-reference reliable descriptors.'),
+          R('[crowd-style vocals]', 'Lyrics · live/chorus', 'Не оценена', 'Просит вокал в манере толпы.', 'Можно усилить live-context через asterisk cues.'),
+          R('[Female Vocal]', 'Lyrics · локальная секция', 'Не оценена', 'Локально просит женский голос.', 'В cinematic example стоит в Bridge; для глобального выбора используйте Style field.'),
+          R('[Choir Chant]', 'Lyrics · хор', 'Не оценена', 'Просит хоровое скандирование.', 'В cinematic example используется при Crescendo.'),
+          R('female screaming vocals', 'Style field', 'Контекстный', 'Задаёт женский screaming как глобальный тип вокала.', 'Source прямо говорит, что extreme vocal types лучше работают в Style field, а не [brackets].'),
+          R('guttural growl', 'Style field', 'Контекстный', 'Просит гортанный growl.', 'Используйте как часть описательного предложения, не длинного genre-stack.'),
+          R('raspy delivery', 'Style field', 'Контекстный', 'Просит хриплую манеру исполнения.', 'Глобальный тип вокала.'),
+          R('Vocoder Vocals', 'Pipe-stack / Style field', 'Не оценена', 'Просит вокодерный вокал.', 'Пример в EDM Drop pipe-stack.'),
+          R('Smooth Female Vocals', 'Pipe-stack / Style field', 'Не оценена', 'Просит гладкий женский вокал.', 'Пример в Jazz Ballad pipe-stack.'),
+          R('Whispered Male Vocals', 'Pipe-stack / Style field', 'Не оценена', 'Просит мужской шёпот.', 'Пример в full tag-stacking example.'),
+          R('Full Voice', 'Pipe-stack', 'Не оценена', 'Просит полную, открытую вокальную подачу.', 'Пример Explosive Chorus.'),
+        ]
+      },
+      {
+        id: 'arrangement', title: '5. Динамика и аранжировка',
+        description: 'Все Dynamic & Arrangement Tags, а также указания из troubleshooting и структурных примеров.',
+        rows: [
+          R('[Building Intensity]', 'Lyrics · переход', 'Сильный', 'Постепенно повышает интенсивность.', 'Field tests: надёжнее, чем Crescendo.'),
+          R('[Stripped Back]', 'Lyrics · локальная секция', 'Сильный', 'Сильно разрежает аранжировку.', 'Входит в quick-reference наиболее полезных тегов.'),
+          R('[Minimal Arrangement]', 'Lyrics · локальная секция', 'Контекстный', 'Оставляет минимальное число слоёв.', 'Хорош для интимного Verse и контраста.'),
+          R('[Layered Arrangement]', 'Lyrics · локальная секция', 'Не оценена', 'Просит многослойную аранжировку.', 'Из dynamic & arrangement list.'),
+          R('[Explosive Chorus]', 'Lyrics · Chorus', 'Сильный', 'Просит взрывной энергичный припев.', 'Входит в quick-reference наиболее полезных тегов.'),
+          R('[Massive Finale]', 'Lyrics · финал', 'Контекстный', 'Максимально расширяет финальную кульминацию.', 'Используется в Final Chorus cinematic example.'),
+          R('[Epic Choir Outro]', 'Lyrics · Outro', 'Контекстный', 'Просит эпическое хоровое завершение.', 'Составной outro/choir тег.'),
+          R('[Sudden Break]', 'Lyrics · переход', 'Сильный', 'Создаёт внезапный брейк/сброс.', 'Входит в quick-reference наиболее полезных тегов.'),
+          R('[Crescendo]', 'Lyrics · переход', 'Слабый', 'Просит рост громкости/энергии.', 'В field tests отмечен как unreliable; заменяйте на Building Intensity.'),
+          R('[Decrescendo]', 'Lyrics · переход/Outro', 'Не оценена', 'Просит постепенный спад динамики.', 'В choir progression завершает массивный хор.'),
+          R('[Orchestral Break]', 'Lyrics · Break', 'Сильный', 'Создаёт оркестровый брейк.', 'Входит в quick-reference наиболее полезных тегов.'),
+          R('[Cinematic Orchestra]', 'Lyrics · локальная секция', 'Контекстный', 'Просит кинематографический оркестр.', 'В source повторён в dynamic list и cinematic example.'),
+          R('[High Energy]', 'Lyrics · локальная секция', 'Контекстный', 'Поднимает общий энергетический уровень.', 'Dynamic tag; не путать с BPM.'),
+          R('[Building Energy]', 'Lyrics · переход', 'Контекстный', 'Просит последовательное накопление энергии.', 'Используется в Rock Anthem pipe-stack.'),
+          R('[Aggressive]', 'Lyrics · проблемная секция', 'Контекстный', 'Делает подачу жёстче.', 'Troubleshooting: добавить, если результат слишком мягкий/мелодичный.'),
+          R('[Intense]', 'Lyrics · проблемная секция', 'Контекстный', 'Увеличивает интенсивность.', 'Troubleshooting: добавить при слишком мягком результате.'),
+          R('[Distortion]', 'Lyrics · проблемная секция', 'Контекстный', 'Просит искажение/перегруз.', 'Troubleshooting: добавить при слишком мягком результате.'),
+          R('[Anthemic]', 'Lyrics · перед/в pipe-stack', 'Контекстный', 'Просит гимнический характер секции.', 'Placement before section header в source отмечен как непроверенный; pipe-stack надёжнее.'),
+          R('[Powerful Drums]', 'Lyrics · перед/в pipe-stack', 'Контекстный', 'Просит мощные барабаны.', 'Используйте внутри [Chorus | …], чтобы избежать вопроса порядка.'),
+          R('[Stage Ambience]', 'Lyrics · live-секция', 'Сильный', 'Задаёт сценическое окружение.', 'Часть Live Concert Mode с высокой надёжностью.'),
+        ]
+      },
+      {
+        id: 'instruments', title: '6. Инструментальные теги',
+        description: 'Полный Instrument Tags list. Их можно использовать вместо Solo или внутри более точного Solo/Break.',
+        rows: [
+          R('[Sad Trombone]', 'Lyrics · Solo/Break', 'Не оценена', 'Просит печальную тромбонную фразу.', 'Конкретный instrument + emotion.'),
+          R('[Chugging Guitar]', 'Lyrics · Solo/Break', 'Не оценена', 'Просит плотный ритмичный chugging гитары.', 'Конкретная техника эффективнее общего Guitar.'),
+          R('[Overblown Flute]', 'Lyrics · Solo/Break', 'Не оценена', 'Просит передув на флейте.', 'Конкретная техника исполнения.'),
+          R('[Trilling Pennywhistle]', 'Lyrics · Solo/Break', 'Не оценена', 'Просит трели tin whistle.', 'Конкретный инструмент + техника.'),
+          R('[808 sub bass]', 'Lyrics · инструментальная секция', 'Не оценена', 'Просит саб-бас 808.', 'Можно включать в pipe-stack секции.'),
+          R('[orchestral strings]', 'Lyrics · инструментальная секция', 'Не оценена', 'Просит оркестровые струнные.', 'Локальный инструментальный модификатор.'),
+          R('[60s jangly guitar rhythm]', 'Lyrics · инструментальная секция', 'Не оценена', 'Просит jangly-гитарный ритм 1960-х.', 'Включает era + instrument + technique.'),
+          R('[sidechained synth bass]', 'Lyrics · инструментальная секция', 'Не оценена', 'Просит sidechain-качание synth bass.', 'Локальный production/instrument modifier.'),
+          R('[pedal steel guitar]', 'Lyrics · инструментальная секция', 'Не оценена', 'Просит pedal steel guitar.', 'Конкретный инструмент.'),
+        ]
+      },
+      {
+        id: 'style-core', title: '7. Сильные, слабые и жанровые Style-теги',
+        description: 'Явная классификация source, genre clouds и descriptors из Quick Reference. Здесь сила относится к фразе в Style field.',
+        rows: [
+          R('pop', 'Style field · жанр', 'Сильный', 'Тянет генерацию к pop-структуре и хукам.', 'Прямо назван strong; является gravity well и может подавлять слабые жанры.'),
+          R('rock', 'Style field · жанр', 'Сильный', 'Формирует широкий rock-контекст.', 'Прямо назван strong; связан с pop cloud.'),
+          R('electronic', 'Style field · жанр', 'Сильный', 'Формирует широкий electronic-контекст.', 'Прямо назван strong; может подавлять более узкие стили.'),
+          R('grunge', 'Style field · жанр', 'Слабый', 'Добавляет grunge-окраску.', 'Прямо назван weak; требует инструментального и production-подкрепления.'),
+          R('math rock', 'Style field · жанр', 'Слабый', 'Просит math-rock ритмику и структуру.', 'Прямо назван weak; сочетание с strong-tag требует контрбаланса.'),
+          R('swing', 'Style field · groove', 'Слабый', 'Просит swing feel.', 'Прямо назван weak; закрепляйте tempo/groove-контекстом.'),
+          R('rap', 'Style field · Rap cloud', 'Контекстный', 'Активирует rap-кластер.', 'Связан с trap, bass, hip-hop и beat.'),
+          R('trap', 'Style field · Rap cloud', 'Контекстный', 'Активирует trap-кластер.', 'Связан с rap, bass, hip-hop и beat.'),
+          R('bass', 'Style field · Rap cloud', 'Контекстный', 'Усиливает басовый фокус.', 'В Rap cloud способен подтянуть trap/hip-hop.'),
+          R('hip-hop', 'Style field · Rap cloud', 'Контекстный', 'Активирует hip-hop-контекст.', 'Связан с rap, trap, bass и beat.'),
+          R('beat', 'Style field · Rap cloud', 'Контекстный', 'Смещает внимание к биту.', 'В Rap cloud связан с rap/trap/hip-hop.'),
+          R('orchestral', 'Style field · Orchestral cloud', 'Контекстный', 'Просит оркестровый характер.', 'Связан с epic, cinematic, dramatic и piano.'),
+          R('epic', 'Style field · Orchestral cloud', 'Контекстный', 'Просит масштаб и эпичность.', 'Может подтянуть cinematic/orchestral.'),
+          R('cinematic', 'Style field · Orchestral cloud', 'Контекстный', 'Просит кинематографический характер.', 'Может подтянуть epic/orchestral/dramatic.'),
+          R('dramatic', 'Style field · Orchestral cloud', 'Контекстный', 'Просит драматическую подачу.', 'Часть orchestral cloud.'),
+          R('piano', 'Style field · Orchestral cloud', 'Контекстный', 'Выводит piano в инструментальный контекст.', 'В source входит в orchestral cloud.'),
+          R('indie', 'Style field · Indie cloud', 'Контекстный', 'Активирует indie-контекст.', 'Связан с pop, acoustic, dreamy и psychedelic.'),
+          R('acoustic', 'Style field · Indie cloud', 'Контекстный', 'Просит акустическую основу.', 'Может подтянуть indie/pop/dreamy.'),
+          R('dreamy', 'Style field · Indie cloud', 'Контекстный', 'Просит мечтательную атмосферу.', 'Часть indie cloud.'),
+          R('psychedelic', 'Style field · Indie cloud', 'Контекстный', 'Просит психоделический оттенок.', 'Часть indie cloud.'),
+          R('dark', 'Style field · Dark Electronic cloud', 'Контекстный', 'Затемняет тон и атмосферу.', 'Связан с synth, electro, synthwave и futuristic.'),
+          R('synth', 'Style field · Dark Electronic cloud', 'Контекстный', 'Сдвигает аранжировку к синтезаторам.', 'Связан с dark/electro/synthwave.'),
+          R('electro', 'Style field · Dark Electronic cloud', 'Контекстный', 'Просит electro-характер.', 'Часть dark electronic cloud.'),
+          R('synthwave', 'Style field · Dark Electronic cloud', 'Контекстный', 'Просит synthwave-эстетику.', 'Часть dark electronic cloud.'),
+          R('futuristic', 'Style field · Dark Electronic cloud', 'Контекстный', 'Просит футуристическую атмосферу.', 'Часть dark electronic cloud.'),
+          R('anthemic chorus', 'Style field', 'Сильный', 'Формирует гимнический припев.', 'В mass-generation test попал в Works.'),
+          R('building intensity', 'Style field', 'Сильный', 'Просит нарастающую интенсивность.', 'Works; используйте вместо crescendo.'),
+          R('desperate', 'Style field · mood', 'Сильный', 'Направляет мелодику к отчаянной эмоции.', 'Пример того, что emotion beats technique.'),
+          R('haunting', 'Style field · mood', 'Сильный', 'Просит тревожную, преследующую атмосферу.', 'В Quick Reference входит в Reliable Descriptors.'),
+          R('bittersweet', 'Style field · mood', 'Сильный', 'Просит смешанную светло-печальную эмоцию.', 'Reliable Descriptor.'),
+          R('operatic', 'Style field · vocal/style', 'Сильный', 'Просит оперную масштабность/подачу.', 'Reliable Descriptor.'),
+          R('gritty vocals', 'Style field · vocal', 'Средний', 'Просит шероховатый вокал.', 'Field test: работает примерно в 50% случаев.'),
+          R('driving rhythm', 'Style field · rhythm', 'Сильный', 'Просит движущий устойчивый ритм.', 'Reliable Descriptor.'),
+          R('punishing drums', 'Style field · drums', 'Сильный', 'Просит тяжёлые ударные.', 'Reliable Descriptor.'),
+          R('emotional build-up', 'Style field · mood/dynamics', 'Сильный', 'Просит эмоциональное нарастание.', 'Reliable Descriptor.'),
+          R('ethereal', 'Style field', 'Слабый', 'Просит воздушную/неземную фактуру.', 'В mass-generation test попал в Unreliable / Ignored.'),
+          R('lush', 'Style field', 'Слабый', 'Просит пышную фактуру.', 'Quick Reference: Unreliable / Ignored.'),
+          R('shimmering', 'Style field', 'Слабый', 'Просит мерцающую фактуру.', 'Quick Reference: Unreliable / Ignored.'),
+          R('crescendo', 'Style field', 'Слабый', 'Просит нарастание.', 'Unreliable; заменяйте на building intensity.'),
+          R('realistic', 'Style field', 'Слабый', 'Просит реалистичное звучание.', 'Само слово часто игнорируется; описывайте физические признаки записи.'),
+          R('mixing technique descriptors', 'Style field', 'Слабый', 'Пытается задать технические приёмы микса.', 'Field test относит общие mixing terms к Unreliable / Ignored.'),
+          R('minor key with reverb', 'Style field', 'Слабый', 'Технически описывает настроение.', 'Source противопоставляет эту фразу более эффективному desperate.'),
+          R('etherealer / etherealing', 'Style field · эксперимент', 'Эксперимент', 'Морфит слабое слово для необычного тонального результата.', 'Community trick; дёшево проверить A/B, надёжность не установлена.'),
+        ]
+      },
+      {
+        id: 'style-recipes', title: '8. Полный словарь Style-рецептов',
+        description: 'Все атомарные теги из семи genre templates source. Повторы сведены в одну строку; в примечании указан исходный рецепт.',
+        rows: [
+          R('Emotional', 'Style · Pop Ballad', 'Контекстный', 'Задаёт эмоциональный тон.', 'После главного жанра.'),
+          R('Gentle', 'Style · Pop Ballad', 'Контекстный', 'Смягчает энергию и подачу.', 'Не смешивайте с конфликтующей Aggressive без явной дуги.'),
+          R('Building', 'Style · Pop Ballad / Dark Electronic', 'Контекстный', 'Просит развитие интенсивности.', 'В source присутствует в двух templates.'),
+          R('Piano', 'Style · Pop Ballad', 'Контекстный', 'Назначает piano ключевым инструментом.', 'Specific beats generic.'),
+          R('String Section', 'Style · Pop Ballad', 'Контекстный', 'Добавляет струнную секцию.', 'Lead/support instrument tag.'),
+          R('Female Vocal', 'Style · Pop Ballad', 'Контекстный', 'Просит женский lead vocal.', 'Для исключения мужского голоса используйте Exclude: Male Vocal.'),
+          R('Vulnerable Vocals', 'Style · Pop Ballad', 'Контекстный', 'Просит уязвимую вокальную подачу.', 'Emotive vocal modifier.'),
+          R('Reverb Heavy', 'Style · Pop Ballad / Dark Electronic', 'Контекстный', 'Просит много реверберации.', 'Может конфликтовать с Broadway clarity.'),
+          R('Hall Reverb', 'Style · Pop Ballad', 'Контекстный', 'Просит hall reverb.', 'Production/spatial tag.'),
+          R('I-V-vi-IV', 'Style · Pop Ballad', 'Не оценена', 'Просит конкретную гармоническую последовательность.', 'Технический harmonic tag; source не даёт надёжность.'),
+          R('Clean Production', 'Style · Pop Ballad', 'Контекстный', 'Просит чистый продакшен.', 'Может конфликтовать с live/raw cues.'),
+          R('EDM', 'Style · EDM Anthem', 'Контекстный', 'Задаёт EDM как главный жанр.', 'Ставится первым в template.'),
+          R('Progressive House', 'Style · EDM Anthem', 'Контекстный', 'Добавляет progressive house.', 'Вторичный жанр.'),
+          R('Energetic', 'Style · EDM Anthem', 'Контекстный', 'Повышает энергию.', 'Mood/energy tag.'),
+          R('Explosive', 'Style · EDM Anthem', 'Контекстный', 'Просит взрывную динамику.', 'Хорошо согласуется с Drop/Chorus.'),
+          R('Anthemic', 'Style · EDM Anthem / Classic Rock', 'Контекстный', 'Просит гимнический характер.', 'Повторяется в двух templates.'),
+          R('Synth Lead', 'Style · EDM Anthem', 'Контекстный', 'Назначает лид-синтезатор.', 'Lead instrument.'),
+          R('Synth Bass', 'Style · EDM Anthem', 'Контекстный', 'Просит синтезаторный бас.', 'Для ухода от saw укажите тип синтеза и движение.'),
+          R('TR-808', 'Style · EDM Anthem', 'Контекстный', 'Просит характер TR-808.', 'Instrument/drum-machine tag.'),
+          R('Electronic Drums', 'Style · EDM Anthem', 'Контекстный', 'Просит электронные ударные.', 'Можно исключить для acoustic-only.'),
+          R('Vocoder', 'Style · EDM Anthem', 'Контекстный', 'Добавляет vocoder-обработку.', 'Vocal/effect tag.'),
+          R('Vocal Chops', 'Style · EDM Anthem', 'Контекстный', 'Просит нарезанные вокальные фрагменты.', 'Electronic production element.'),
+          R('Sidechain Compression', 'Style · EDM Anthem', 'Контекстный', 'Просит характерное sidechain-качание.', 'Production tag.'),
+          R('Wall of Sound', 'Style · EDM Anthem', 'Контекстный', 'Просит плотную стену звука.', 'Production/density tag.'),
+          R('Indie Folk', 'Style · Indie Folk', 'Контекстный', 'Задаёт основной жанр indie folk.', 'Ставится первым.'),
+          R('Peaceful', 'Style · Indie Folk', 'Контекстный', 'Просит спокойное настроение.', 'Mood tag.'),
+          R('Contemplative', 'Style · Indie Folk', 'Контекстный', 'Просит созерцательное настроение.', 'Mood tag.'),
+          R('Organic', 'Style · Indie Folk', 'Контекстный', 'Просит органичную фактуру.', 'Подкрепляйте физическими recording descriptors.'),
+          R('Acoustic Guitar', 'Style · Indie Folk', 'Контекстный', 'Назначает акустическую гитару.', 'Добавьте fingerpicking или конкретную модель.'),
+          R('Fingerpicking', 'Style · Indie Folk', 'Контекстный', 'Просит пальцевую технику.', 'Specific playing technique.'),
+          R('Harmonica', 'Style · Indie Folk', 'Контекстный', 'Добавляет гармонику.', 'Instrument tag.'),
+          R('Male Vocal', 'Style · Indie Folk', 'Контекстный', 'Просит мужской вокал.', 'Можно исключить для female-only.'),
+          R('Gentle Vocals', 'Style · Indie Folk', 'Контекстный', 'Просит мягкую вокальную подачу.', 'Vocal mood modifier.'),
+          R('Natural Reverb', 'Style · Indie Folk', 'Контекстный', 'Просит естественное пространство.', 'Уточняйте room type/early reflections.'),
+          R('Dorian Mode', 'Style · Indie Folk', 'Не оценена', 'Просит дорийский лад.', 'Source не сообщает надёжность theory descriptor.'),
+          R('Dark Electronic', 'Style · Dark Electronic', 'Контекстный', 'Задаёт основной жанровый кластер.', 'Ставится первым.'),
+          R('Mysterious', 'Style · Dark Electronic', 'Контекстный', 'Просит загадочное настроение.', 'Mood tag.'),
+          R('Atmospheric', 'Style · Dark Electronic', 'Контекстный', 'Просит атмосферную фактуру.', 'Mood/production tag.'),
+          R('Synthesizer', 'Style · Dark Electronic', 'Контекстный', 'Назначает синтезатор.', 'Можно исключить для acoustic-only.'),
+          R('Minor Key', 'Style · Dark Electronic', 'Слабый', 'Просит минорную гармонию.', 'Общие technical descriptors в source менее надёжны, чем emotion.'),
+          R('Delay', 'Style · Dark Electronic', 'Контекстный', 'Просит delay-эффект.', 'Production/spatial tag.'),
+          R('Ambient Pads', 'Style · Dark Electronic', 'Контекстный', 'Добавляет атмосферные pads.', 'Можно исключить в guitar+voice recipe.'),
+          R('No Vocals', 'Style · Dark Electronic', 'Контекстный', 'Просит инструментальный трек.', 'Для упорных случаев используйте также Exclude vocal types.'),
+          R('Cinematic', 'Style · Dark Electronic', 'Контекстный', 'Добавляет кинематографический масштаб.', 'Связан с orchestral cloud.'),
+          R('Hip-Hop', 'Style · Trap/Hip-Hop', 'Контекстный', 'Задаёт hip-hop как жанр.', 'Rap cloud.'),
+          R('Trap Beat', 'Style · Trap/Hip-Hop', 'Контекстный', 'Просит trap beat.', 'Rhythm tag.'),
+          R('808 Bass', 'Style · Trap/Hip-Hop', 'Контекстный', 'Просит бас 808.', 'Bass/instrument tag.'),
+          R('Male Rap Vocal', 'Style · Trap/Hip-Hop', 'Контекстный', 'Просит мужской рэп-вокал.', 'Для pure rap можно Exclude: Singing, Melodic Vocals.'),
+          R('Aggressive', 'Style · Trap/Hip-Hop', 'Контекстный', 'Просит агрессивную подачу.', 'Mood/delivery tag.'),
+          R('Urban Atmosphere', 'Style · Trap/Hip-Hop', 'Контекстный', 'Задаёт городскую атмосферу.', 'Atmosphere tag.'),
+          R('Rock', 'Style · Classic Rock', 'Сильный', 'Задаёт rock-контекст.', 'Один из трёх явно strong tags.'),
+          R('Distorted Electric Guitar Riffs', 'Style · Classic Rock', 'Контекстный', 'Просит риффы перегруженной электрогитары.', 'Specific instrument + technique.'),
+          R('Acoustic Drums', 'Style · Classic Rock', 'Контекстный', 'Просит акустические барабаны.', 'Для electronic-only можно исключить.'),
+          R('Male Vocals', 'Style · Classic Rock', 'Контекстный', 'Просит мужской вокал.', 'В source встречаются singular/plural variants.'),
+          R('High Energy', 'Style · Classic Rock', 'Контекстный', 'Просит высокую энергию.', 'Energy descriptor.'),
+          R('space rock', 'Style · Stoner/Space Rock', 'Контекстный', 'Главный жанр high-performing example.', 'Стоит первым и имеет наибольший вес.'),
+          R('psychedelic rock', 'Style · Stoner/Space Rock', 'Контекстный', 'Добавляет psychedelic rock.', 'Второй жанр, вес ниже первого.'),
+          R('desert rock', 'Style · Stoner/Space Rock', 'Контекстный', 'Добавляет desert rock.', 'Третий тег taxonomy chain.'),
+          R('stoner rock', 'Style · Stoner/Space Rock', 'Контекстный', 'Добавляет stoner rock.', 'Четвёртый тег taxonomy chain.'),
+          R('shoegaze', 'Style · Stoner/Space Rock', 'Контекстный', 'Добавляет shoegaze-фактуру.', 'Последний тег имеет наименьший вес.'),
+        ]
+      },
+      {
+        id: 'realism', title: '9. Акустический реализм и аналоговый характер',
+        description: 'Все физические recording descriptors из source. В отличие от слабого realistic, эти признаки прямо названы сильными.',
+        rows: [
+          R('small room acoustics', 'Style · recording/sound', 'Сильный', 'Создаёт ощущение маленькой комнаты.', 'Физически конкретный acoustic cue.'),
+          R('room tone (air, faint hiss)', 'Style · recording/sound', 'Сильный', 'Добавляет фон помещения и лёгкий hiss.', 'Не путать с дефектным сильным шумом.'),
+          R('close mic presence', 'Style · recording/sound', 'Сильный', 'Приближает источник к микрофону.', 'Поддерживает intimate recording.'),
+          R('off-axis mic placement', 'Style · recording/sound', 'Сильный', 'Имитирует микрофон вне оси.', 'Конкретный physical recording descriptor.'),
+          R('proximity effect', 'Style · recording/sound', 'Сильный', 'Добавляет близость и низкочастотный эффект микрофона.', 'Полезен для close-mic vocal/instrument.'),
+          R('single-mic capture', 'Style · recording/sound', 'Сильный', 'Имитирует запись одним микрофоном.', 'Стабилизирует камерный one-source контекст.'),
+          R('one-take performance', 'Style · performance', 'Сильный', 'Просит ощущение цельного живого дубля.', 'Поддерживает натуральные несовершенства.'),
+          R('natural timing drift (human micro-rubato)', 'Style · performance', 'Сильный', 'Добавляет микроскопическую временную неровность.', 'Физический признак человеческого исполнения.'),
+          R('natural dynamics (no brickwall feel)', 'Style · performance', 'Сильный', 'Сохраняет естественные перепады громкости.', 'Противопоставлено чрезмерной компрессии.'),
+          R('breath detail (inhales, exhales)', 'Style · performance', 'Сильный', 'Добавляет слышимое дыхание.', 'Подходит close-mic vocal.'),
+          R('mouth noise (subtle lip noise, saliva clicks)', 'Style · performance detail', 'Сильный', 'Добавляет мелкие вокальные артефакты.', 'Используйте умеренно.'),
+          R('pick noise (attack, scrape)', 'Style · performance detail', 'Сильный', 'Добавляет атаку и скребок медиатора.', 'Для струнных инструментов.'),
+          R('fret squeak (string slides)', 'Style · performance detail', 'Сильный', 'Добавляет скрип ладов при слайдах.', 'Физический guitar cue.'),
+          R('finger movement noise on strings', 'Style · performance detail', 'Сильный', 'Добавляет шум движения пальцев.', 'Физический string cue.'),
+          R('chair creak and body shift', 'Style · performance detail', 'Сильный', 'Добавляет движения исполнителя и стула.', 'Поддерживает one-take room realism.'),
+          R('tape saturation', 'Style · analog character', 'Сильный', 'Добавляет ленточную сатурацию.', 'Также существует remaster metadata [tape_saturation].'),
+          R('analog warmth and harmonic grit', 'Style · analog character', 'Сильный', 'Добавляет аналоговое тепло и гармоническую шероховатость.', 'Physical/analog descriptor.'),
+          R('slight wow and flutter (tape pitch wobble)', 'Style · analog character', 'Сильный', 'Добавляет небольшое плавание высоты ленты.', 'Конкретный tape-pitch cue.'),
+          R('gentle preamp drive (edge without distortion)', 'Style · analog character', 'Сильный', 'Добавляет лёгкий перегруз предусилителя.', 'Край насыщения без полноценного distortion.'),
+          R('limited stereo (mono or narrow image)', 'Style · spatial/mixing', 'Сильный', 'Сужает стереобазу.', 'Физически правдоподобный камерный образ.'),
+          R('realistic reverb type (short room, early reflections)', 'Style · spatial/mixing', 'Сильный', 'Задаёт реалистичный тип реверберации.', 'Конкретнее общего reverb.'),
+          R('background noise floor consistent (not dead-silent)', 'Style · spatial/mixing', 'Сильный', 'Сохраняет постоянный естественный noise floor.', 'Избегает неправдоподобной мёртвой тишины.'),
+          R('imperfections kept (tiny pitch drift, tiny buzz, slight rasp)', 'Style · spatial/mixing', 'Сильный', 'Сохраняет мелкий pitch drift, buzz и rasp.', 'Просит не полировать естественные несовершенства.'),
+          R('authentic take', 'Style · acoustic example', 'Контекстный', 'Просит аутентичное исполнение.', 'Из полного acoustic prompt.'),
+          R('tape recorder', 'Style · acoustic example', 'Контекстный', 'Задаёт рекордерный характер.', 'Из полного acoustic prompt.'),
+          R('close-up', 'Style · acoustic example', 'Контекстный', 'Просит близкую перспективу.', 'Из полного acoustic prompt.'),
+          R('raw performance texture', 'Style · acoustic example', 'Контекстный', 'Просит сырую исполнительскую фактуру.', 'Из полного acoustic prompt.'),
+          R('handheld device realism', 'Style · acoustic example', 'Контекстный', 'Имитирует запись на переносное устройство.', 'Из полного acoustic prompt.'),
+          R('narrow mono image', 'Style · acoustic example', 'Контекстный', 'Просит узкую моно-панораму.', 'Согласуется с limited stereo.'),
+          R('small-bedroom acoustics', 'Style · acoustic example', 'Контекстный', 'Задаёт акустику маленькой спальни.', 'Из полного acoustic prompt.'),
+          R('unpolished', 'Style · acoustic example', 'Контекстный', 'Просит неполированное звучание.', 'Может конфликтовать с clean professional production.'),
+          R('dry', 'Style · acoustic example', 'Контекстный', 'Уменьшает ambience/reverb.', 'Из полного acoustic prompt.'),
+          R('vocal grit', 'Style · instruments/vocal', 'Контекстный', 'Добавляет вокальную шероховатость.', 'Из полного acoustic prompt.'),
+          R('blue note bends', 'Style · performance', 'Контекстный', 'Просит блюзовые подтяжки нот.', 'Конкретная техника исполнения.'),
+        ]
+      },
+      {
+        id: 'electronic', title: '10. Электронный продакшен и anti-saw',
+        description: 'Полный набор замен generic sawtooth synth и атомарные элементы electronic production stack.',
+        rows: [
+          R('FM synthesis bass', 'Style · synthesis', 'Контекстный', 'Заменяет generic saw на FM-бас.', 'Source рекомендует задавать конкретный тип синтеза.'),
+          R('wavetable movement', 'Style · synthesis', 'Контекстный', 'Просит движение wavetable.', 'Конкретная альтернатива saw.'),
+          R('formant-driven bass', 'Style · synthesis', 'Контекстный', 'Просит формантный бас.', 'Конкретная альтернатива saw.'),
+          R('granular textures', 'Style · synthesis', 'Контекстный', 'Просит гранулярную фактуру.', 'Specific synthesis type.'),
+          R('spectral morphing', 'Style · synthesis', 'Контекстный', 'Просит спектральный морфинг.', 'Specific synthesis behavior.'),
+          R('resonant bandpass motion', 'Style · synthesis', 'Контекстный', 'Просит движение резонансного band-pass.', 'Specific filter behavior.'),
+          R('evolving modulation', 'Style · motion', 'Контекстный', 'Просит развивающуюся модуляцию.', 'Описывает движение, а не размер звука.'),
+          R('LFO-driven movement', 'Style · motion', 'Контекстный', 'Просит движение под управлением LFO.', 'Конкретное движение синтеза.'),
+          R('non-repeating bass cycles', 'Style · motion', 'Контекстный', 'Просит неповторяющиеся басовые циклы.', 'Снижает вероятность статичного saw-loop.'),
+          R('rounded harmonic profile', 'Style · harmonics', 'Контекстный', 'Смягчает гармонический профиль.', 'Прямая настройка характера гармоник.'),
+          R('asymmetric waveforms', 'Style · harmonics', 'Контекстный', 'Просит асимметричные формы волн.', 'Альтернатива generic saw.'),
+          R('odd-harmonic emphasis', 'Style · harmonics', 'Контекстный', 'Подчёркивает нечётные гармоники.', 'Прямая настройка harmonics.'),
+          R('Reese bass movement', 'Style · bass archetype', 'Контекстный', 'Просит движение Reese bass.', 'Bass archetype that avoids saws.'),
+          R('neuro bass texture', 'Style · bass archetype', 'Контекстный', 'Просит neuro-bass фактуру.', 'Bass archetype that avoids saws.'),
+          R('growl bass modulation', 'Style · bass archetype', 'Контекстный', 'Просит модулированный growl bass.', 'Bass archetype that avoids saws.'),
+          R('sub-driven bass design', 'Style · bass archetype', 'Контекстный', 'Смещает дизайн баса к sub.', 'Bass archetype that avoids saws.'),
+          R('smooth top end', 'Style · spectrum', 'Контекстный', 'Смягчает верхний диапазон.', 'High-end control.'),
+          R('controlled high harmonics', 'Style · spectrum', 'Контекстный', 'Ограничивает высокие гармоники.', 'High-end control.'),
+          R('center-focused bass', 'Style · stereo', 'Контекстный', 'Центрирует бас.', 'Stereo/low-end control.'),
+          R('mono-stable low end', 'Style · stereo', 'Контекстный', 'Стабилизирует низ в mono.', 'Stereo/low-end control.'),
+          R('phase-coherent low end', 'Style · stereo', 'Контекстный', 'Просит фазово согласованный низ.', 'Входит в complete anti-saw prompt.'),
+          R('clean punch', 'Style · production', 'Контекстный', 'Просит чистый ударный характер.', 'Входит в complete anti-saw prompt.'),
+          R('FM and wavetable bass design', 'Style · complete anti-saw prompt', 'Контекстный', 'Объединяет FM и wavetable как основу баса.', 'Точная формулировка из полного anti-saw prompt.'),
+          R('non-repeating harmonic motion', 'Style · complete anti-saw prompt', 'Контекстный', 'Просит неповторяющееся гармоническое движение.', 'Точная формулировка из полного anti-saw prompt.'),
+          R('controlled high end', 'Style · complete anti-saw prompt', 'Контекстный', 'Контролирует яркость верхнего диапазона.', 'Точная формулировка из полного anti-saw prompt.'),
+          R('Synthwave EDM', 'Style · electronic stack', 'Контекстный', 'Задаёт жанр electronic example.', 'Первый элемент полного electronic prompt.'),
+          R('driving bassline', 'Style · electronic stack', 'Контекстный', 'Просит движущую басовую линию.', 'Rhythm/bass descriptor.'),
+          R('intense energy', 'Style · electronic stack', 'Контекстный', 'Задаёт высокую энергию.', 'Mood/energy descriptor.'),
+          R('Synthesizer lead', 'Style · electronic stack', 'Контекстный', 'Назначает лид-синтезатор.', 'Lead instrument.'),
+          R('electronic drums with punchy dynamics', 'Style · electronic stack', 'Контекстный', 'Просит ударные с выраженной атакой.', 'Instrument + performance detail.'),
+          R('TR-808 sub bass with sidechain compression', 'Style · electronic stack', 'Контекстный', 'Просит 808 sub с sidechain.', 'Instrument + production detail.'),
+          R('dark atmosphere', 'Style · electronic stack', 'Контекстный', 'Затемняет атмосферу.', 'Mood/atmosphere.'),
+          R('nostalgic 80s', 'Style · electronic stack', 'Контекстный', 'Добавляет ностальгию 1980-х.', 'Era/mood descriptor.'),
+          R('wide stereo image', 'Style · electronic stack', 'Контекстный', 'Расширяет стереобазу.', 'Противоположно acoustic limited stereo.'),
+          R('synth-heavy', 'Style · electronic stack', 'Контекстный', 'Делает синтезаторы доминирующими.', 'Instrumentation balance.'),
+          R('reverb with early reflections', 'Style · electronic stack', 'Контекстный', 'Просит reverb с ранними отражениями.', 'Spatial descriptor.'),
+          R('modern mastering', 'Style · production', 'Контекстный', 'Просит современный мастеринг.', 'Production descriptor.'),
+          R('high fidelity', 'Style · production', 'Контекстный', 'Просит высокую верность звучания.', 'Используется и в Cover remaster prompt.'),
+          R('clean transients', 'Style · production', 'Контекстный', 'Просит чистые атаки.', 'Production descriptor.'),
+          R('dynamic range', 'Style · production', 'Контекстный', 'Просит сохранить динамический диапазон.', 'Production descriptor.'),
+          R('punchy compression', 'Style · production', 'Контекстный', 'Просит punchy-компрессию.', 'Не переусердствуйте при постобработке уже сжатого Suno mix.'),
+          R('polished professional sound', 'Style · production', 'Контекстный', 'Просит полированный профессиональный результат.', 'Production descriptor.'),
+        ]
+      },
+      {
+        id: 'exclude', title: '11. Exclude и отрицательные инструкции',
+        description: 'Оба механизма source: отдельный Exclude field — рекомендуемый, inline no X — менее надёжный fallback. Списки ниже приведены полностью.',
+        rows: [
+          R('Exclude field: X', 'Custom → Advanced Options', 'Сильный', 'Исключает инструмент, стиль или тип вокала.', 'First-class mechanism, надёжнее inline negation. Держите обычно 2–3 исключения.'),
+          R('no X', 'Конец Style field', 'Средний', 'Неофициально исключает X внутри промпта.', 'Verified inline form; менее надёжна, чем Exclude field.'),
+          R("don't add X", 'Style field', 'Слабый', 'Пытается запретить X.', 'Source говорит, что Suno ненадёжно разбирает don’t; используйте no X.'),
+          R('-X', 'Style field', 'Эксперимент', 'Minus-форма отображения исключения.', 'Так UI показывает exclusions, но поведение при ручном вводе не документировано.'),
+          R('Male Vocal', 'Exclude field', 'Сильный', 'Убирает мужской вокал.', 'Recipe: only female vocals.'),
+          R('Singing', 'Exclude field', 'Сильный', 'Убирает пение.', 'Recipe: only rap; используйте вместе с Melodic Vocals.'),
+          R('Melodic Vocals', 'Exclude field', 'Сильный', 'Убирает мелодический вокал.', 'Recipe: only rap.'),
+          R('Electronic', 'Exclude field', 'Сильный', 'Убирает electronic-элементы.', 'Recipe: acoustic only / pure classical; также pure rock.'),
+          R('Synthesizer', 'Exclude field', 'Сильный', 'Убирает синтезаторы.', 'Recipe: acoustic only, country, classical, jazz.'),
+          R('Drum Machine', 'Exclude field', 'Сильный', 'Убирает drum machine.', 'Recipe: acoustic only.'),
+          R('Hip Hop', 'Exclude field', 'Сильный', 'Убирает hip-hop элементы.', 'Recipe: pure rock / country.'),
+          R('Pop', 'Exclude field', 'Сильный', 'Убирает pop gravity.', 'Recipe: pure rock / pure classical.'),
+          R('Modern', 'Exclude field', 'Сильный', 'Убирает modern production cues.', 'Recipe: pure classical.'),
+          R('Heavy Distortion', 'Exclude field', 'Сильный', 'Убирает тяжёлый distortion.', 'Genre quick reference: Pop.'),
+          R('Screaming', 'Exclude field', 'Сильный', 'Убирает screaming vocals.', 'Genre quick reference: Pop.'),
+          R('EDM', 'Exclude field', 'Сильный', 'Убирает EDM элементы.', 'Genre quick reference: Country.'),
+          R('Acoustic', 'Exclude field', 'Сильный', 'Убирает акустические элементы.', 'Genre quick reference: Electronic/EDM.'),
+          R('Organic', 'Exclude field', 'Сильный', 'Убирает organic/acoustic character.', 'Genre quick reference: Electronic/EDM.'),
+          R('Drum Set', 'Exclude field', 'Сильный', 'Убирает drum set.', 'Genre quick reference: Classical.'),
+          R('Electric', 'Exclude field', 'Сильный', 'Убирает electric instruments.', 'Genre quick reference: Classical.'),
+          R('Synth', 'Exclude field', 'Сильный', 'Убирает synth elements.', 'Genre quick reference: Classical/Jazz.'),
+          R('humming / hums / mmm vocals', 'Exclude field · intro fix', 'Сильный', 'Убирает humming в начале.', 'Часть полного negative-style list для intro vocals.'),
+          R('ooh vocals / ahh vocals / la la vocals', 'Exclude field · intro fix', 'Сильный', 'Убирает wordless vocalizations.', 'Комбинируйте с START_ON.'),
+          R('wordless vocals / vocalizing before lyrics', 'Exclude field · intro fix', 'Сильный', 'Убирает вокализацию до первого текста.', 'Комбинируйте с START_ON.'),
+          R('intro vocals', 'Exclude field · intro fix', 'Сильный', 'Убирает вокальный intro.', 'Часть полного intro-exclude list.'),
+          R('spoken intro', 'Exclude field · intro fix', 'Сильный', 'Убирает разговорное вступление.', 'Часть полного intro-exclude list.'),
+          R('whispered intro', 'Exclude field · intro fix', 'Сильный', 'Убирает шёпот во вступлении.', 'Часть полного intro-exclude list.'),
+          R('ad-lib intro', 'Exclude field · intro fix', 'Сильный', 'Убирает adlibs во вступлении.', 'Часть полного intro-exclude list.'),
+          R('instrumental intro', 'Exclude field · intro fix', 'Сильный', 'Убирает инструментальное вступление.', 'Нужно, когда трек должен начаться сразу со слов.'),
+          R('ambient intro', 'Exclude field · intro fix', 'Сильный', 'Убирает ambient-вступление.', 'Часть полного intro-exclude list.'),
+          R('cinematic intro', 'Exclude field · intro fix', 'Сильный', 'Убирает cinematic-вступление.', 'Часть полного intro-exclude list.'),
+          R('long intro', 'Exclude field · intro fix', 'Сильный', 'Убирает длинное вступление.', 'Часть полного intro-exclude list.'),
+          R('no drums / no percussion / no beat / no rhythm section', 'Style + Exclude', 'Средний', 'Убирает ритм-секцию для guitar+voice.', 'Надёжнее продублировать в Exclude: drums, percussion.'),
+          R('no bass / no sub bass', 'Style + Exclude', 'Средний', 'Убирает бас.', 'Надёжнее продублировать в Exclude: bass.'),
+          R('no strings / no pads / no keyboard', 'Style + Exclude', 'Средний', 'Не даёт припеву самовольно разрастись.', 'Source предлагает также inline-фразу keep only guitar + lead vocal.'),
+        ]
+      },
+      {
+        id: 'syntax', title: '12. Lyrics-синтаксис и Dirty Tricks',
+        description: 'Полный набор управляющей типографики Grenar #4–#13 и базовых punctuation effects. Надёжность взята из source.',
+        rows: [
+          R('[Section | Mood | Vocal | Instrument | Dynamic | Spatial | Production]', 'Lyrics · section header', 'Сильный', 'Разделяет инструкции pipe-символом и задаёт их слева направо.', 'Reliability: High. Максимум 7 элементов; не смешивайте противоречия.'),
+          R('[Chorus | anthemic chorus | stacked harmonies | modern pop polish]', 'Lyrics · Chorus', 'Сильный', 'Локально переопределяет global Style для припева.', 'Canonical meta-tag stacking example.'),
+          R('[guitar solo | 80s glam metal lead guitar | heavy distortion | wide stereo | whammy bar bends]', 'Lyrics · Solo', 'Сильный', 'Точно задаёт стиль, перегруз, пространство и технику соло.', 'Canonical instrumental stack example.'),
+          R('. . . ! . .', 'Lyrics · Interlude/Break', 'Эксперимент', 'Точки и ! управляют относительной плотностью/темпом инструментальной части.', 'Больше ! — интенсивнее; source не приводит reliability.'),
+          R('ALL CAPS + !', 'Lyrics · отдельные кульминационные слова', 'Очень сильный', 'Повышает энергию, громкость, агрессию и артикуляцию.', 'Reliability: Very High. Работает только на контрасте; не пишите так весь текст.'),
+          R('ALL CAPS + ?', 'Lyrics · вопрос', 'Очень сильный', 'Делает вопрос драматичным и отчаянным.', 'Часть Trick #8.'),
+          R('ALL CAPS + ?!', 'Lyrics · кульминационный вопрос', 'Очень сильный', 'Создаёт интенсивное вопросительное ударение.', 'Часть Trick #8.'),
+          R('Mixed case + !', 'Lyrics · строка', 'Сильный', 'Даёт обычный акцент без максимального всплеска.', 'Часть ALL CAPS syntax reference.'),
+          R('lowercase', 'Lyrics · тихая секция', 'Контекстный', 'Поддерживает деликатную подачу при соответствующем section tag.', 'Эффект зависит от окружающих тегов.'),
+          R('...', 'Lyrics · внутри строки', 'Контекстный', 'Замедляет и делает подачу нерешительной.', 'Formatting standards советуют не больше одного ellipsis на песню.'),
+          R('!', 'Lyrics · внутри строки', 'Контекстный', 'Добавляет акцент.', 'Может сочетаться с CAPS.'),
+          R('(parentheses)', 'Lyrics · после lead line', 'Очень сильный', 'Создаёт backing vocal, harmony, response или adlib.', 'Reliability: Very High. 1–2 скобки на строку; ранняя последовательность закрепляет паттерн.'),
+          R('(fading away…)', 'Lyrics · background vocal', 'Очень сильный', 'Создаёт тихий фоновый голос.', 'Регистр и текст управляют относительной громкостью.'),
+          R('(RISE UP NOW!)', 'Lyrics · background vocal', 'Очень сильный', 'Создаёт громкий фоновый ответ.', 'Parentheses + CAPS.'),
+          R('Oooooohhh whoaaa', 'Lyrics · вокализация', 'Контекстный', 'Явно добавляет протяжную вокализацию.', 'Система обычно не создаёт такую вокализацию без текста.'),
+          R('mmmmm oh...', 'Lyrics · вокализация', 'Контекстный', 'Создаёт приглушающий/dampening эффект.', 'Базовый punctuation/vocalization example.'),
+          R('пустая строка', 'Между секциями Lyrics', 'Сильный', 'Отделяет структурные секции и может создавать паузу.', 'Обычно обязательна; v5.5 workaround советует убрать её при stripped-down drift.'),
+          R('*sound event*', 'Lyrics · вне sung line', 'Сильный', 'Помечает несунг звуковое событие и меняет performance context.', 'Live Concert Mode reliability: High; достаточно 1–2 cues.'),
+          R('*crowd cheering*', 'Lyrics · live moments', 'Сильный', 'Добавляет аплодисменты и крики.', 'Лучше rock/folk/singer-songwriter, слабее в clean pop/EDM.'),
+          R('*audience singalong*', 'Lyrics · live chorus', 'Сильный', 'Добавляет подпевающую аудиторию.', 'Live sound-effect reference.'),
+          R('*festival roar*', 'Lyrics · intro/drop/outro', 'Сильный', 'Добавляет stadium/festival roar.', 'Live sound-effect reference.'),
+          R('*thunder*', 'Lyrics · epic moment', 'Сильный', 'Добавляет гром.', 'Atmospheric cue.'),
+          R('*explosion*', 'Lyrics · EDM drop', 'Сильный', 'Добавляет эффект взрыва.', 'Sound cue; не перегружайте cues.'),
+          R('*glass breaking*', 'Lyrics · narrative moment', 'Сильный', 'Добавляет разбитое стекло.', 'Sound cue.'),
+          R('*café ambience*', 'Lyrics · scene setting', 'Сильный', 'Добавляет шум кофейни.', 'Atmospheric cue.'),
+          R('*rain falling*', 'Lyrics · melancholy', 'Сильный', 'Добавляет дождь.', 'Atmospheric cue.'),
+          R('*wind howling*', 'Lyrics · isolated/cold scene', 'Сильный', 'Добавляет вой ветра.', 'Atmospheric cue.'),
+          R('*phone ringing*', 'Lyrics · narrative event', 'Сильный', 'Добавляет телефонный звонок.', 'Narrative cue.'),
+          R('*heartbeat*', 'Lyrics · pulse moment', 'Сильный', 'Добавляет сердцебиение.', 'Pulse cue.'),
+          R('[Intro: Live Crowd Cheering]', 'Lyrics · начало', 'Сильный', 'Задаёт live-context с толпой с самого начала.', 'Live Concert Mode.'),
+          R('[Outro: Applause, Crowd Going Wild]', 'Lyrics · конец', 'Сильный', 'Завершает трек аплодисментами и толпой.', 'Live Concert Mode.'),
+          R('phonetic respelling', 'Lyrics · проблемное слово', 'Сильный', 'Фиксирует произношение через фонетическое написание.', 'Reliability: High. Порядок: простая замена → syllable split → IPA.'),
+          R('sy-lla-ble splitting', 'Lyrics · проблемное слово', 'Сильный', 'Разделяет сложное слово на произносимые слоги.', 'Используйте после простой фонетической замены.'),
+          R('/IPA/', 'Lyrics · 1–2 слова', 'Контекстный', 'Принудительно уточняет звук через IPA.', 'Last resort; полный текст в IPA сбивает модель.'),
+          R('homophone substitution', 'Lyrics · фильтруемое слово', 'Сильный', 'Подменяет написание фонетически близким вариантом.', 'Source оценивает 70–80% при удачном совпадении; фильтр может меняться.'),
+          R('hyphen-runs', 'Lyrics · rap line', 'Средний', 'Убирает естественные паузы и ускоряет flow.', 'Reliability: Medium. Избыток размазывает дикцию.'),
+          R(',', 'Lyrics · rap line', 'Средний', 'Создаёт micro-breath.', 'Для более ясной подачи — запятая примерно каждые 6–9 слогов.'),
+          R('.', 'Lyrics · rap line', 'Средний', 'Создаёт жёсткий reset фразы.', 'Cadence control, не BPM control.'),
+          R('line break', 'Lyrics · rap/phrasing', 'Средний', 'Сбрасывает фразу или такт.', 'Ставьте перед punchline для ясности.'),
+          R('lo-o-o-ove / letter repetition', 'Lyrics · ключевое слово', 'Сильный', 'Растягивает слог и ноту.', 'Reliability: High; лучше ballad/soul/gospel и медленный tempo.'),
+          R('B-b-b-baby / word repetition', 'Lyrics · ключевое слово', 'Сильный', 'Создаёт stutter/autotune-подачу.', 'Reliability: High; подходит trap/hip-hop/electronic pop.'),
+          R('L-O-V-E', 'Lyrics · hook/jingle', 'Сильный', 'Поёт каждую букву отдельной нотой.', 'Melodic spelling; полезно для pop hooks.'),
+          R('[yeah!] inline', 'Lyrics · внутри строки', 'Сильный', 'Создаёт короткий adlib/interjection.', 'Reliability: High. 2–3 на Verse; между фразами или в конце строки.'),
+          R("[uh!] / [ayy!] / [skrrt!] / [woah!] / [let's go!]", 'Lyrics · Hip-Hop/Trap', 'Сильный', 'Добавляет жанровые hip-hop adlibs.', 'Inline brackets, не section header.'),
+          R('[ooh] / [ahhh] / [mmm] / [oh yeah] / [baby]', 'Lyrics · R&B/Soul', 'Сильный', 'Добавляет R&B/soul adlibs.', 'Inline brackets.'),
+          R('[hey!] / [go!] / [yeah!] / [whoa-oh] / [come on!]', 'Lyrics · Rock/Metal', 'Сильный', 'Добавляет rock/metal interjections.', 'Inline brackets.'),
+          R('[oh oh oh] / [na na na] / [la la la] / [hey hey]', 'Lyrics · Pop', 'Сильный', 'Добавляет pop adlibs/hooks.', 'Inline brackets.'),
+          R('[dale!] / [oye!] / [vamos!]', 'Lyrics · Latin', 'Сильный', 'Добавляет Latin adlibs.', 'Inline brackets.'),
+          R('Broadway / Broadway musical clarity', 'Style field · vocal clarity', 'Сильный', 'Усиливает согласные, гласные, ритмическую точность и сухой forward vocal.', 'Reliability: High. Не обязано превращать трек в show tune.'),
+          R('dry vocal / close mic / upfront', 'Style field · Broadway fix', 'Контекстный', 'Делает вокал ближе и яснее.', 'Добавьте, если Broadway всё ещё звучит мутно; уберите reverb-heavy words.'),
+          R('controlled anger / restrained grief / contained intensity', 'Style field · Broadway fix', 'Контекстный', 'Возвращает эмоцию без потери ясности.', 'Используйте, если Broadway делает вокал плоским.'),
+          R('smooth sibilance', 'Style field · Broadway fix', 'Контекстный', 'Смягчает слишком жёсткие согласные.', 'Troubleshooting для Broadway clarity.'),
+        ]
+      },
+      {
+        id: 'remaster', title: '13. Метаданные для Remaster',
+        description: 'Все quality tags из двух remaster-разделов. Их добавляют в Song Details → Displayed Lyrics до Remaster. Source прямо предупреждает о непостоянном результате.',
+        rows: [
+          R('[high_fidelity]', 'Displayed Lyrics → Remaster', 'Слабый', 'Просит более высокую верность звучания.', 'Remaster metadata; результаты inconsistent.'),
+          R('[studio_mix]', 'Displayed Lyrics → Remaster', 'Слабый', 'Просит студийный микс.', 'Remaster metadata.'),
+          R('[analog_warmth]', 'Displayed Lyrics → Remaster', 'Слабый', 'Добавляет аналоговое тепло.', 'Vintage stack: tape_saturation + analog_warmth + smooth_transients.'),
+          R('[crystal_clarity]', 'Displayed Lyrics → Remaster', 'Слабый', 'Просит кристальную ясность.', 'Modern clarity stack.'),
+          R('[punchy_dynamics]', 'Displayed Lyrics → Remaster', 'Слабый', 'Просит ударную динамику.', 'Modern clarity stack.'),
+          R('[tape_saturation]', 'Displayed Lyrics → Remaster', 'Слабый', 'Просит ленточную сатурацию.', 'Vintage warmth stack.'),
+          R('[vocal_depth]', 'Displayed Lyrics → Remaster', 'Слабый', 'Добавляет глубину вокала.', 'Vocal presence stack.'),
+          R('[smooth_transients]', 'Displayed Lyrics → Remaster', 'Слабый', 'Смягчает транзиенты.', 'Vintage warmth stack.'),
+          R('[transient_detail]', 'Displayed Lyrics → Remaster', 'Слабый', 'Усиливает детализацию транзиентов.', 'Modern clarity stack.'),
+          R('[vocal_centered]', 'Displayed Lyrics → Remaster', 'Слабый', 'Центрирует вокал.', 'Vocal presence stack.'),
+          R('[clear_vocals]', 'Displayed Lyrics → Remaster', 'Слабый', 'Просит ясный вокал.', 'Vocal presence stack.'),
+          R('[true_stereo]', 'Displayed Lyrics → Remaster', 'Слабый', 'Просит настоящее stereo-ощущение.', 'Wide stereo stack.'),
+          R('[stereo_depth]', 'Displayed Lyrics → Remaster', 'Слабый', 'Добавляет глубину стереополя.', 'Wide stereo stack.'),
+          R('[air_in_mix]', 'Displayed Lyrics → Remaster', 'Слабый', 'Добавляет воздух в микс.', 'Wide stereo stack.'),
+        ]
+      },
+      {
+        id: 'parameters', title: '14. Параметры и проверенные диапазоны',
+        description: 'Не текстовые теги, но часть управления генерацией из source. Значения вынесены в тот же формат для единого поиска.',
+        rows: [
+          R('Weirdness 10–30%', 'Advanced Parameters', 'Не оценена', 'Даёт безопасный коммерческий результат и близкое следование тегам.', 'Рекомендуется для covers/tributes; Pop 20–40%, Country 20–40%.'),
+          R('Weirdness 40–60%', 'Advanced Parameters', 'Контекстный', 'Балансирует контроль и сюрприз.', 'Default около 50%; Electronic 40–60%, Jazz 40–60%.'),
+          R('Weirdness 70–100%', 'Advanced Parameters', 'Эксперимент', 'Даёт необычный и непредсказуемый результат.', 'Experimental 60–80%; unusual fusions 70–90%.'),
+          R('Style Influence 10–30%', 'Advanced Parameters', 'Не оценена', 'Использует теги как свободное вдохновение.', 'Максимум свободы.'),
+          R('Style Influence 40–60%', 'Advanced Parameters', 'Контекстный', 'Балансирует fidelity и свободу.', 'Лучше для уже очень конкретных тегов вроде Progressive Djent Metal, 7/8.'),
+          R('Style Influence 70–100%', 'Advanced Parameters', 'Не оценена', 'Строго следует тегам.', 'Полезно для широких ambiguous tags вроде pop/rock.'),
+          R('Weirdness 0 + Style 100 + Audio 100', 'Cover / song transplant', 'Не оценена', 'Максимально сохраняет структуру и характер исходника.', 'Для remaster избегайте style/mood descriptors, иначе появится drift.'),
+          R('Weirdness 20–30 + Style 60–70 + Audio 70–80', 'Studio Replace / Sample / Cover', 'Контекстный', 'Сохраняет музыку при локальной правке lyrics.', 'Replace выставляйте в Song, не Vocals Only.'),
+          R('Audio Influence ниже ~20%', 'v5.5 Voices · другой жанр', 'Контекстный', 'Снижает style bleed от исходного Voice.', 'Порог и частота эффекта community-reported, не official.'),
+          R('1–4 reference songs', 'Inspo', 'Не оценена', 'Даёт сфокусированный reference context.', 'Официальная v5 guidance: слишком много треков разбавляют референс.'),
+          R('1–2 genre tags', 'v5/v5.5 · начало работы', 'Не оценена', 'Сохраняет простой и читаемый style context.', 'Добавляйте сложность по 1–2 тега; старые v4.5 prompts могут не переноситься.'),
+        ]
+      },
+      {
+        id: 'recipes', title: '15. Секционные последовательности и практические схемы',
+        description: 'Короткие рецепты source, собранные в строки. Они не являются отдельными командами, но показывают совместимое направление тегов.',
+        rows: [
+          R('Gentle → Building → Powerful → Emotional', 'Ballad · секции', 'Контекстный', 'Строит балладную дугу от мягкости к эмоциональной вершине.', 'Common build progression.'),
+          R('Ambient → Rising → Drop → Explosive', 'EDM · секции', 'Контекстный', 'Строит EDM-дугу к drop.', 'Common build progression.'),
+          R('Clean → Driven → Heavy → Epic', 'Rock · секции', 'Контекстный', 'Последовательно утяжеляет rock arrangement.', 'Common build progression.'),
+          R('Solo → Backing Choir → Massive Choir → Decrescendo', 'Choir Epic · секции', 'Контекстный', 'Расширяет хор и затем снимает динамику.', 'Common build progression.'),
+          R('[Short Instrumental Intro] → [Hook]', 'v5.5 · начало', 'Контекстный', 'Обходит stuttering intro через определённое музыкальное событие.', 'Community fix; [Urgent Intro] менее проверен.'),
+          R('оставить [Bridge] + [Drop] + [Hook]', 'v5.5 · locked lyrics', 'Эксперимент', 'Снижает stripped-down verse-ending drift.', 'Удалите Verse/Chorus и пустые строки только как fragile workaround.'),
+          R('Exclude hum-list + START_ON', 'v5/v5.5 · intro', 'Сильный', 'Одновременно убирает wordless vocal и runway перед первой строкой.', 'В source комбинация надёжнее каждого механизма по отдельности.'),
+          R('BPM + key в начале каждого prompt', 'Assemble workflow', 'Сильный', 'Позволяет стыковать секции разных генераций по сетке.', 'Генерируйте 4–6 кандидатов и собирайте лучшие части в Studio/DAW.'),
+          R('v4.5/v5 Generate → v5.5 Cover', 'Hybrid workflow', 'Контекстный', 'Сохраняет структуру старой модели и получает вокал v5.5.', 'Community workaround для mid-track degradation, pop reversion и unreliable Extend.'),
+          R('Extend из точки нарастания', 'Extend workflow', 'Сильный', 'Продолжает уже одобренный контекст секция за секцией.', 'Лучше mid-verse/building momentum, чем после естественного конца Chorus.'),
+        ]
+      },
+      {
+        id: 'composite', title: '16. Составные теги из полных примеров',
+        description: 'Все содержательные bracket-команды из worked examples source. Это готовые комбинации: копируйте целиком либо разбирайте на элементы.',
+        rows: [
+          R('[Verse 1] / [Verse 2]', 'Lyrics · нумерованные куплеты', 'Контекстный', 'Различает последовательные куплеты.', 'Нумерация помогает читать структуру, но отдельная сила не оценена.'),
+          R('[Chorus 1]', 'Lyrics · нумерованный припев', 'Контекстный', 'Нумерует припев.', 'Source использует как пример section separation.'),
+          R('[Verse | Baritone Vocal | Minimal Arrangement]', 'Lyrics · Verse', 'Сильный', 'Совмещает секцию, тембр и плотность аранжировки.', 'Canonical three-element pipe-stack.'),
+          R('[Chorus | Anthemic | Powerful Drums]', 'Lyrics · Chorus', 'Сильный', 'Совмещает припев, гимнический характер и мощные барабаны.', 'Source предлагает этот stack как более надёжную альтернативу разнесённым modifiers.'),
+          R('[Intro: acoustic guitar only, fingerstyle, no percussion, no bass]', 'Lyrics · guitar+voice intro', 'Контекстный', 'Оставляет во вступлении только fingerstyle guitar.', 'Дублируйте no drums/no bass через Exclude.'),
+          R('[Verse 1: vocal + guitar only, close and intimate, minimal dynamics]', 'Lyrics · guitar+voice Verse', 'Контекстный', 'Ограничивает куплет голосом и гитарой.', 'Из полного guitar+voice recipe.'),
+          R('[Chorus: bigger vocal emotion but still only guitar + voice, no added instruments]', 'Lyrics · guitar+voice Chorus', 'Контекстный', 'Усиливает вокальную эмоцию без расширения состава.', 'Из полного guitar+voice recipe.'),
+          R('[Outro: guitar-only, let last chord ring]', 'Lyrics · guitar+voice Outro', 'Контекстный', 'Оставляет гитару и просит дать последнему аккорду прозвучать.', 'Из полного guitar+voice recipe.'),
+          R('[screaming vocals]', 'Lyrics · вокальный тип', 'Слабый', 'Пытается локально задать screaming vocals.', 'Source отмечает, что такие vocal-type brackets часто игнорируются; пишите тип в Style field.'),
+          R('[no vocals | vintage analog arpeggiator only | soft attack | filter drift | looping | background motion]', 'Lyrics · Dark Trap Intro', 'Контекстный', 'Оставляет analog arp без вокала, с мягкой атакой и движением фильтра.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[no arpeggiator | no chiptune | focus on groove and space]', 'Lyrics · Dark Trap Verse', 'Контекстный', 'Убирает arp/chiptune и освобождает место груву.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[808s prominent | rolling hats | minimal motifs]', 'Lyrics · Dark Trap Verse', 'Контекстный', 'Выдвигает 808 и rolling hats при минимальных мотивах.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[subtle lift through texture | no new motifs | prepare transition]', 'Lyrics · Dark Trap Pre-Chorus', 'Контекстный', 'Поднимает энергию фактурой без новых мотивов.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[single small chiptune loop | clean | repetitive | abstract | no development]', 'Lyrics · Dark Trap Chorus', 'Контекстный', 'Вводит один чистый повторяющийся chiptune loop.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[no analog arpeggiator | trap elements forward]', 'Lyrics · Dark Trap Chorus', 'Контекстный', 'Убирает arp и выдвигает trap-элементы.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[arpeggiator and chiptune absent | return to groove | maintain space]', 'Lyrics · Dark Trap Verse 2', 'Контекстный', 'Возвращает groove без двух контрастных элементов.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[thin arrangement | sidechained reverb/delay | no arpeggiator | no chiptune]', 'Lyrics · Dark Trap Bridge', 'Контекстный', 'Разрежает bridge и оставляет sidechained space effects.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[pause before final section]', 'Lyrics · Dark Trap Bridge', 'Не оценена', 'Просит паузу перед финальной секцией.', 'Короткая transition-команда из worked example.'),
+          R('[chiptune returns | same loop | no variation | steady intensity | no analog arpeggiator]', 'Lyrics · Dark Trap Final Chorus', 'Контекстный', 'Возвращает тот же chiptune без вариаций и arp.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[vintage analog arpeggiator returns | soft attack | filter drift | strip elements gradually]', 'Lyrics · Dark Trap Outro', 'Контекстный', 'Возвращает arp и постепенно снимает остальные слои.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[no chiptune | fade or clean stop]', 'Lyrics · Dark Trap Outro', 'Контекстный', 'Убирает chiptune и завершает fade либо clean stop.', 'Составной тег из Complete Dark Trap Template.'),
+          R('[Verse: whispered, intimate]', 'Lyrics · Verse', 'Контекстный', 'Просит шёпот и интимную подачу.', 'Пример контраста перед ALL CAPS chorus.'),
+          R('[Chorus: explosive]', 'Lyrics · Chorus', 'Контекстный', 'Просит взрывной припев.', 'Пример контраста для ALL CAPS.'),
+          R('[Chorus: Anthemic, Powerful, Epic, Orchestral, Dramatic, Climactic, Intense, Explosive, Grandiose]', 'Lyrics · Chorus', 'Слабый', 'Пытается передать девять свойств через запятые.', 'В source это плохой пример: инструкции сливаются; заменяйте pipe-stack до 7 элементов.'),
+          R('[Chorus | Anthemic | Stacked Harmonies | Brass Section | Bass Drop | Wide Stereo | Heavy Compression]', 'Lyrics · Chorus', 'Сильный', 'Задаёт полный anthem chorus stack.', 'Оптимальный порядок: section → mood → vocal → instrument → dynamics → spatial → production.'),
+          R('[Drop | Explosive | Vocoder Vocals | Synth Lead | Bass Drop | Sidechain Compression | Wall of Sound]', 'Lyrics · EDM Drop', 'Сильный', 'Задаёт вокодер, synth lead, bass drop и EDM production.', 'Genre example pipe-stack, ровно 7 элементов.'),
+          R('[Verse | Intimate | Smooth Female Vocals | Piano Solo | Gentle Dynamics | Close Mic | Warm Analog]', 'Lyrics · Jazz Ballad Verse', 'Сильный', 'Задаёт интимный jazz verse с piano и analog character.', 'Genre example pipe-stack, ровно 7 элементов.'),
+          R('[Chorus | Anthemic | Full Band | Distorted Guitars | Building Energy | Wide Stereo | Arena Sound]', 'Lyrics · Rock Chorus', 'Сильный', 'Задаёт полный arena-rock chorus.', 'Genre example pipe-stack, ровно 7 элементов.'),
+          R('[Intro | Atmospheric | Soft Synth Pad | Building]', 'Lyrics · Intro', 'Сильный', 'Создаёт атмосферное вступление с растущим synth pad.', 'Из полного pipe-stacking example.'),
+          R('[Verse | Intimate | Whispered Male Vocals | Minimal Beat | Lo-Fi Texture | Close and Personal]', 'Lyrics · Verse', 'Сильный', 'Создаёт интимный lo-fi verse с мужским шёпотом.', 'Из полного pipe-stacking example.'),
+          R('[Chorus | Explosive | Full Voice | Layered Synths | Driving Beat | Wide Stereo | Euphoric]', 'Lyrics · Chorus', 'Сильный', 'Создаёт широкий euphoric chorus.', 'Из полного pipe-stacking example.'),
+          R('[Outro | Fading | Reverb Decay | Peaceful Resolution]', 'Lyrics · Outro', 'Сильный', 'Создаёт спокойное затухающее outro с хвостом reverb.', 'Из полного pipe-stacking example.'),
+          R('[Intro: Live Crowd]', 'Lyrics · начало live track', 'Сильный', 'Задаёт live crowd context.', 'Короткий вариант Live Concert tag из summary.'),
+          R('[START_ON: "write out the first few words of lyrics here"]', 'Верх Lyrics field', 'Сильный', 'Якорит начало на первых словах.', 'Точная форма из MAX Mode template.'),
+          R('[START_ON: "write the first few words of your lyrics here"]', 'Верх Lyrics field', 'Сильный', 'Якорит начало на первых словах.', 'Точная форма из Structure Control.'),
+          R('[START_ON: "first words of your lyrics"]', 'Верх Lyrics field', 'Сильный', 'Якорит начало на первой строке.', 'Короткая точная форма из intro-hum workaround.'),
+          R('[MALE_START_ON: "first words of male vocal"]', 'Верх Lyrics field', 'Не оценена', 'Якорит мужскую партию.', 'Точная форма из Duet Voice Control.'),
+          R('[FEMALE_START_ON: "first words of female vocal"]', 'Верх Lyrics field', 'Не оценена', 'Якорит женскую партию.', 'Точная форма из Duet Voice Control.'),
+          R('[Calm] + [Aggressive]', 'Lyrics · одна секция', 'Слабый', 'Создаёт конфликтующие указания настроения.', 'Source советует избегать без явного framing контраста.'),
+        ]
+      }
+    ];
 
-  <section>
-    <h2>Рабочий шаблон</h2>
-    <pre>STYLE FIELD
-indie folk, melancholic, fingerpicked acoustic guitar,
-soft female alto, intimate close-miked vocals, tape warmth
+    const strengthClass = value => ({
+      'Сильный': 'badge-strong', 'Очень сильный': 'badge-very-strong', 'Средний': 'badge-medium',
+      'Слабый': 'badge-weak', 'Контекстный': 'badge-context', 'Эксперимент': 'badge-experimental',
+      'Не оценена': 'badge-unrated'
+    }[value] || 'badge-unrated');
 
-LYRICS FIELD
-[Long Mellow Intro]
+    const guide = document.querySelector('#guide');
+    const category = document.querySelector('#category');
+    const quickNav = document.querySelector('#quick-nav');
 
-[Whispered Verse]
-Текст куплета...
+    groups.forEach(group => {
+      const option = document.createElement('option');
+      option.value = group.id; option.textContent = group.title; category.append(option);
+      const navLink = document.createElement('a');
+      navLink.href = `#${group.id}`; navLink.textContent = group.title.replace(/^\d+\.\s*/, ''); quickNav.append(navLink);
 
-[Chorus | anthemic chorus | stacked harmonies]
-Текст припева...
+      const section = document.createElement('section');
+      section.className = 'guide-section'; section.id = group.id; section.dataset.category = group.id;
+      const head = document.createElement('div'); head.className = 'section-head';
+      const headingWrap = document.createElement('div');
+      const heading = document.createElement('h2'); heading.textContent = group.title;
+      const description = document.createElement('p'); description.className = 'section-description'; description.textContent = group.description;
+      const count = document.createElement('span'); count.className = 'count'; count.textContent = `${group.rows.length} строк`;
+      headingWrap.append(heading, description); head.append(headingWrap, count);
 
-[Short Fading Outro]
-[End]</pre>
-    <p>Для локального контроля объединяйте инструкции через вертикальную черту: <code>[Chorus | anthemic chorus | stacked harmonies]</code>. Такой стек задаёт их в одном контексте секции и обычно надёжнее разнесённых отдельных тегов.</p>
-  </section>
-  <footer>Источник: <a href="https://github.com/mttkllr/suno-field-guide" target="_blank" rel="noreferrer">mttkllr/suno-field-guide</a>. Справочник обобщает опыт сообщества; проверяйте важные паттерны на нескольких генерациях и текущей версии Suno.</footer>
-</main>
-<script>
-  const input = document.querySelector('#filter');
-  const toggle = document.querySelector('#theme-toggle');
-  const root = document.documentElement;
-  if (localStorage.getItem('suno-guide-theme') === 'dark') root.dataset.theme = 'dark';
-  const updateThemeButton = () => {
-    const dark = root.dataset.theme === 'dark';
-    toggle.textContent = dark ? '☼ Светлая тема' : '◐ Тёмная тема';
-    toggle.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
-  };
-  updateThemeButton();
-  toggle.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? '' : 'dark';
-    localStorage.setItem('suno-guide-theme', root.dataset.theme || 'light');
-    updateThemeButton();
-  });
-  input.addEventListener('input', () => {
-    const query = input.value.trim().toLocaleLowerCase('ru');
-    document.querySelectorAll('[data-filterable] tbody tr').forEach(row => row.classList.toggle('hidden', !row.textContent.toLocaleLowerCase('ru').includes(query)));
-  });
-</script>
+      const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+      const table = document.createElement('table');
+      table.innerHTML = '<thead><tr><th>Метатег / тег стиля</th><th>Где используется</th><th>Сила / надёжность</th><th>Что делает</th><th>Краткое примечание</th></tr></thead>';
+      const tbody = document.createElement('tbody');
+      group.rows.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.dataset.search = Object.values(row).join(' ').toLocaleLowerCase('ru');
+        const tag = document.createElement('td'); const code = document.createElement('code'); code.textContent = row.tag; tag.append(code);
+        const where = document.createElement('td'); where.textContent = row.where;
+        const strength = document.createElement('td'); const badge = document.createElement('span'); badge.className = `badge ${strengthClass(row.strength)}`; badge.textContent = row.strength; strength.append(badge);
+        const effect = document.createElement('td'); effect.textContent = row.effect;
+        const note = document.createElement('td'); note.textContent = row.note;
+        tr.append(tag, where, strength, effect, note); tbody.append(tr);
+      });
+      table.append(tbody); wrap.append(table); section.append(head, wrap); guide.append(section);
+    });
+
+    const search = document.querySelector('#search');
+    const reset = document.querySelector('#reset');
+    const resultCount = document.querySelector('#result-count');
+    const empty = document.querySelector('#empty');
+    const totalRows = groups.reduce((sum, group) => sum + group.rows.length, 0);
+
+    function applyFilters() {
+      const query = search.value.trim().toLocaleLowerCase('ru');
+      const selected = category.value;
+      let visibleRows = 0; let visibleSections = 0;
+      document.querySelectorAll('.guide-section').forEach(section => {
+        const categoryMatch = selected === 'all' || section.dataset.category === selected;
+        let sectionRows = 0;
+        section.querySelectorAll('tbody tr').forEach(row => {
+          const visible = categoryMatch && (!query || row.dataset.search.includes(query));
+          row.classList.toggle('hidden', !visible);
+          if (visible) { sectionRows += 1; visibleRows += 1; }
+        });
+        const showSection = categoryMatch && sectionRows > 0;
+        section.classList.toggle('hidden', !showSection);
+        if (showSection) visibleSections += 1;
+        section.querySelector('.count').textContent = `${sectionRows} из ${section.querySelectorAll('tbody tr').length}`;
+      });
+      resultCount.textContent = `Показано ${visibleRows} из ${totalRows} строк · ${visibleSections} разделов`;
+      empty.classList.toggle('hidden', visibleRows !== 0);
+    }
+
+    search.addEventListener('input', applyFilters);
+    category.addEventListener('change', applyFilters);
+    reset.addEventListener('click', () => { search.value = ''; category.value = 'all'; applyFilters(); search.focus(); });
+
+    const root = document.documentElement;
+    const themeToggle = document.querySelector('#theme-toggle');
+    if (localStorage.getItem('suno-guide-theme') === 'dark') root.dataset.theme = 'dark';
+    function updateThemeButton() {
+      const dark = root.dataset.theme === 'dark';
+      themeToggle.textContent = dark ? '☼ Светлая тема' : '◐ Тёмная тема';
+      themeToggle.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    }
+    themeToggle.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? '' : 'dark';
+      localStorage.setItem('suno-guide-theme', root.dataset.theme || 'light');
+      updateThemeButton();
+    });
+    updateThemeButton(); applyFilters();
+  </script>
 </body>
 </html>
