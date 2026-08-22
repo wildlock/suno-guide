@@ -5,36 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Suno — справочник управления генерацией</title>
   <style>
-    :root { --bg:#0d1020; --panel:#161a2e; --line:#303650; --text:#eef0ff; --muted:#aeb5d2; --accent:#9d8cff; --green:#67dfb0; --amber:#ffc86b; --red:#ff8b9a; }
+    /* shadcn/ui-compatible semantic design tokens */
+    :root { --background:0 0% 100%; --foreground:222.2 84% 4.9%; --card:0 0% 100%; --card-foreground:222.2 84% 4.9%; --primary:222.2 47.4% 11.2%; --primary-foreground:210 40% 98%; --secondary:210 40% 96.1%; --secondary-foreground:222.2 47.4% 11.2%; --muted:210 40% 96.1%; --muted-foreground:215.4 16.3% 46.9%; --accent:210 40% 96.1%; --accent-foreground:222.2 47.4% 11.2%; --border:214.3 31.8% 91.4%; --ring:222.2 84% 4.9%; --radius:.6rem; }
+    [data-theme="dark"] { --background:222.2 84% 4.9%; --foreground:210 40% 98%; --card:222.2 84% 6.5%; --card-foreground:210 40% 98%; --primary:210 40% 98%; --primary-foreground:222.2 47.4% 11.2%; --secondary:217.2 32.6% 17.5%; --secondary-foreground:210 40% 98%; --muted:217.2 32.6% 17.5%; --muted-foreground:215 20.2% 65.1%; --accent:217.2 32.6% 17.5%; --accent-foreground:210 40% 98%; --border:217.2 32.6% 17.5%; --ring:212.7 26.8% 83.9%; }
     * { box-sizing:border-box; }
-    body { margin:0; color:var(--text); background:radial-gradient(circle at 82% -8%,#403374 0,transparent 30rem),var(--bg); font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body { margin:0; color:hsl(var(--foreground)); background:hsl(var(--background)); font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; transition:background .2s,color .2s; }
     main { width:min(1260px,calc(100% - 32px)); margin:auto; padding:56px 0 72px; }
-    header { display:grid; grid-template-columns:1fr auto; gap:24px; align-items:end; border-bottom:1px solid var(--line); padding-bottom:30px; }
+    header { display:grid; grid-template-columns:1fr auto; gap:24px; align-items:end; border-bottom:1px solid hsl(var(--border)); padding-bottom:30px; }
     h1 { font-size:clamp(2.1rem,5vw,4.3rem); line-height:1.02; margin:0; letter-spacing:-.055em; }
-    h1 span { color:var(--accent); }
+    h1 span { color:#6d28d9; }
     h2 { margin:48px 0 12px; font-size:1.45rem; letter-spacing:-.02em; }
-    p { color:var(--muted); max-width:78ch; margin:14px 0; }
-    .eyebrow { color:var(--green); font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.14em; margin:0 0 12px; }
+    p { color:hsl(var(--muted-foreground)); max-width:78ch; margin:14px 0; }
+    .eyebrow { color:#6d28d9; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.14em; margin:0 0 12px; }
     .source { font-size:.86rem; text-align:right; }
-    a { color:#c0b5ff; }
-    .notice { margin:25px 0; padding:15px 18px; border:1px solid #62539a; border-radius:12px; background:#1c1936; color:#d8d2ff; }
+    a { color:#6d28d9; text-underline-offset:3px; }
+    .notice { margin:25px 0; padding:15px 18px; border:1px solid #c4b5fd; border-radius:var(--radius); background:#f5f3ff; color:#4c1d95; }
+    [data-theme="dark"] .notice { background:#251b3f; color:#ddd6fe; border-color:#5b3a9b; }
     .toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:22px 0 8px; }
-    input { width:min(400px,100%); background:#101429; border:1px solid var(--line); border-radius:10px; padding:11px 13px; color:var(--text); font:inherit; }
-    .legend { color:var(--muted); font-size:.85rem; }
-    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:color-mix(in srgb,var(--panel) 87%,transparent); }
+    input { width:min(400px,100%); background:hsl(var(--background)); border:1px solid hsl(var(--border)); border-radius:calc(var(--radius) - 2px); padding:10px 12px; color:hsl(var(--foreground)); font:inherit; box-shadow:0 1px 2px #0000000a; }
+    input:focus { outline:2px solid hsl(var(--ring)); outline-offset:2px; }
+    button { background:hsl(var(--background)); color:hsl(var(--foreground)); border:1px solid hsl(var(--border)); border-radius:calc(var(--radius) - 2px); padding:10px 12px; font:600 .88rem/1 Inter,ui-sans-serif,sans-serif; cursor:pointer; box-shadow:0 1px 2px #0000000a; }
+    button:hover { background:hsl(var(--accent)); color:hsl(var(--accent-foreground)); }
+    .legend { color:hsl(var(--muted-foreground)); font-size:.85rem; }
+    .table-wrap { overflow-x:auto; border:1px solid hsl(var(--border)); border-radius:var(--radius); background:hsl(var(--card)); box-shadow:0 1px 2px #0000000a; }
     table { border-collapse:collapse; width:100%; min-width:850px; }
-    th,td { padding:13px 15px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; }
+    th,td { padding:13px 15px; border-bottom:1px solid hsl(var(--border)); vertical-align:top; text-align:left; }
     tr:last-child td { border-bottom:0; }
-    th { position:sticky; top:0; z-index:1; background:#20253e; color:#dcdfff; font-size:.76rem; text-transform:uppercase; letter-spacing:.08em; }
-    td:first-child { width:20%; font-weight:700; color:#fff; }
-    code { border:1px solid #464d70; border-radius:6px; background:#11152a; padding:2px 6px; white-space:nowrap; color:#e9e5ff; font: .9em ui-monospace,SFMono-Regular,Consolas,monospace; }
+    th { position:sticky; top:0; z-index:1; background:hsl(var(--muted)); color:hsl(var(--muted-foreground)); font-size:.76rem; text-transform:uppercase; letter-spacing:.08em; }
+    td:first-child { width:20%; font-weight:700; color:hsl(var(--foreground)); }
+    code { border:1px solid hsl(var(--border)); border-radius:4px; background:hsl(var(--muted)); padding:2px 6px; white-space:nowrap; color:hsl(var(--foreground)); font: .9em ui-monospace,SFMono-Regular,Consolas,monospace; }
     .strength { display:inline-block; min-width:68px; padding:2px 8px; border-radius:999px; text-align:center; font-size:.78rem; font-weight:800; }
     .strong { color:#271700; background:var(--amber); } .medium { color:#062416; background:var(--green); } .weak { color:#31111a; background:var(--red); } .context { color:#1f1a41; background:#c5bcff; }
     .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:15px; }
-    .card { padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .card { padding:16px; border:1px solid hsl(var(--border)); border-radius:var(--radius); background:hsl(var(--card)); color:hsl(var(--card-foreground)); box-shadow:0 1px 2px #0000000a; }
     .card h3 { margin:0 0 7px; font-size:1rem; } .card p { margin:0; font-size:.92rem; }
-    pre { overflow:auto; margin:15px 0; padding:18px; border:1px solid var(--line); border-radius:12px; background:#101326; color:#dfe2ff; font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
-    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
+    pre { overflow:auto; margin:15px 0; padding:18px; border:1px solid hsl(var(--border)); border-radius:var(--radius); background:hsl(var(--muted)); color:hsl(var(--foreground)); font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid hsl(var(--border)); color:hsl(var(--muted-foreground)); font-size:.88rem; }
     .hidden { display:none; }
     @media (max-width:700px) { main { width:min(100% - 24px,1260px); padding-top:34px; } header { grid-template-columns:1fr; } .source { text-align:left; } .grid { grid-template-columns:1fr; } }
   </style>
@@ -43,7 +49,7 @@
 <main>
   <header>
     <div><p class="eyebrow">Suno field guide · русская шпаргалка</p><h1>Управление<br>генерацией <span>Suno</span></h1></div>
-    <p class="source">Составлено по <a href="https://github.com/mttkllr/suno-field-guide" target="_blank" rel="noreferrer">Suno Field Guide</a><br>Практические паттерны сообщества, не официальный API.</p>
+    <div class="source"><button id="theme-toggle" type="button" aria-label="Включить тёмную тему">◐ Тёмная тема</button><p>Составлено по <a href="https://github.com/mttkllr/suno-field-guide" target="_blank" rel="noreferrer">Suno Field Guide</a><br>Практические паттерны сообщества, не официальный API.</p></div>
   </header>
 
   <aside class="notice">Теги — это не строгие команды: Suno интерпретирует их вероятностно. Чем точнее секция и меньше противоречий с общим стилем, тем выше шанс результата. «Сильный» здесь означает заметное влияние, а не гарантию.</aside>
@@ -128,6 +134,20 @@ LYRICS FIELD
 </main>
 <script>
   const input = document.querySelector('#filter');
+  const toggle = document.querySelector('#theme-toggle');
+  const root = document.documentElement;
+  if (localStorage.getItem('suno-guide-theme') === 'dark') root.dataset.theme = 'dark';
+  const updateThemeButton = () => {
+    const dark = root.dataset.theme === 'dark';
+    toggle.textContent = dark ? '☼ Светлая тема' : '◐ Тёмная тема';
+    toggle.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+  };
+  updateThemeButton();
+  toggle.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? '' : 'dark';
+    localStorage.setItem('suno-guide-theme', root.dataset.theme || 'light');
+    updateThemeButton();
+  });
   input.addEventListener('input', () => {
     const query = input.value.trim().toLocaleLowerCase('ru');
     document.querySelectorAll('[data-filterable] tbody tr').forEach(row => row.classList.toggle('hidden', !row.textContent.toLocaleLowerCase('ru').includes(query)));
